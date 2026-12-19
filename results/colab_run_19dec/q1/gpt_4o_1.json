@@ -1,0 +1,90 @@
+{
+ "model": "gpt-4o",
+ "gen": 1,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "Transaction_Hour",
+   "expr": "(df['Time'] // 3600) % 24",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Log_Amount",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Rolling_Transaction_Count",
+   "expr": "df['Time'].rolling(window=3600).count()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_Deviation",
+   "expr": "df['Amount'] - df['Amount'].mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "Amount_Median_Ratio",
+   "expr": "df['Amount'] / df['Amount'].median()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "High_Frequency_Indicator",
+   "expr": "(df['Rolling_Transaction_Count'] > 10).astype(int)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Time_Between_Transactions",
+   "expr": "df['Time'].diff().fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Prev_Amount_Diff",
+   "expr": "df['Amount'].diff().fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Day_of_Week",
+   "expr": "((df['Time'] // (3600 * 24)) % 7).astype(int)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_Quartile",
+   "expr": "pd.qcut(df['Amount'], 4, labels=False)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  }
+ ],
+ "auprc_baseline": 0.7777247968141044,
+ "auprc_unguarded": 0.7803097612838698,
+ "auprc_guarded": 0.7803097612838698
+}

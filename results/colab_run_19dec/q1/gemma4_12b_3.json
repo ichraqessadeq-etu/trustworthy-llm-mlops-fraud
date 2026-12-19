@@ -1,0 +1,85 @@
+{
+ "model": "gemma4:12b",
+ "gen": 3,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "tx_velocity_1h",
+   "expr": "df.groupby('CustomerID')['Time'].transform(lambda x: x.rolling('1H').count())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "amt_z_score",
+   "expr": "(df['Amount'] - df.groupby('CustomerID')['Amount'].transform('mean')) / df.groupby('CustomerID')['Amount'].transform('std')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "pca_top_variance",
+   "expr": "df[['V1', 'V2', 'V3']].abs().sum(axis=1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_sin",
+   "expr": "np.sin(2 * np.pi * (df['Time'] % 86400) / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amt_pca_ratio",
+   "expr": "df['Amount'] / (df[['V1', 'V2']].abs().sum(axis=1) + 1e-6)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "is_burst",
+   "expr": "(df.groupby('CustomerID')['Time'].diff() < 10).astype(int)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "hist_avg_amt",
+   "expr": "df.groupby('CustomerID')['Amount'].transform(lambda x: x.rolling(window=30, min_periods=1).mean())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "pca_std_dev",
+   "expr": "df.groupby('CustomerID')[['V1', 'V2', 'V3']].std().fillna(0)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "dist_from_centroid",
+   "expr": "np.sqrt(((df[['V1', 'V2', 'V3']] - df[['V1', 'V2', 'V3']].mean())**2).sum(axis=1))",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "is_small_test",
+   "expr": "(df['Amount'] < 2.0).astype(int)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ],
+ "auprc_baseline": 0.7777247968141044,
+ "auprc_unguarded": 0.7714041416530432,
+ "auprc_guarded": 0.7755202283367948
+}

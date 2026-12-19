@@ -1,0 +1,85 @@
+{
+ "model": "mistral:7b",
+ "gen": 7,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "Time_since_last_transaction",
+   "expr": "df['Time'].diff()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Transaction_frequency",
+   "expr": "df['Time'].diff().div(df['Time'], fill_value=1).cumsum()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_change",
+   "expr": "df['Amount'].diff()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Std_V1_to_V28",
+   "expr": "df[['V1', 'V2', ..., 'V28']].std(axis=1)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "Amount_percentile",
+   "expr": "df['Amount'].rank(pct=True)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "Time_since_last_fraud",
+   "expr": "df.loc[df['Class'] == 1]['Time'].diff().fillna(df['Time'].iloc[0])",
+   "static_target_ref": true,
+   "T1_target": true,
+   "T2_lookahead": false,
+   "verdict": "REJECT_TARGET"
+  },
+  {
+   "feature": "Amount_ratio",
+   "expr": "df['Amount'] / df['Amount'].rolling(window=7).mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Std_transaction_frequency",
+   "expr": "df['Transaction_frequency'].rolling(window=7).std()",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "ValueError"
+  },
+  {
+   "feature": "Amount_change_rate",
+   "expr": "df['Amount_change'] / df['Amount'].rolling(window=7).mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Time_since_last_amount_change",
+   "expr": "df['Amount_change'].ne(0).cumsum().astype(int).diff().fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ]
+}

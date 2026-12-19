@@ -1,0 +1,89 @@
+{
+ "model": "gpt-4o (ICITRI run)",
+ "gen": 0,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "Transaction_Hour",
+   "expr": "(df['Time'] // 3600) % 24",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Transaction_Day",
+   "expr": "(df['Time'] // 86400) % 7",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Log_Amount",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_to_Mean_Ratio",
+   "expr": "df['Amount'] / df['Amount'].mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "Time_Diff",
+   "expr": "df['Time'].diff().fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "High_Freq_Flag",
+   "expr": "(df['Time_Diff'] < threshold).astype(int)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "Amount_Quartile",
+   "expr": "pd.qcut(df['Amount'], q=4, labels=False)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "PCA_Interaction",
+   "expr": "df['V1'] * df['V2']",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Rolling_Transaction_Count",
+   "expr": "df['Class'].rolling(window=60).sum()",
+   "static_target_ref": true,
+   "T1_target": true,
+   "T2_lookahead": false,
+   "verdict": "REJECT_TARGET"
+  },
+  {
+   "feature": "Amount_Z_Score",
+   "expr": "(df['Amount'] - df['Amount'].mean()) / df['Amount'].std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  }
+ ],
+ "auprc_baseline": 0.7777247968141044,
+ "auprc_unguarded": 0.8775997537227593,
+ "auprc_guarded": 0.7811941529623783
+}

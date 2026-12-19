@@ -1,0 +1,87 @@
+{
+ "model": "gpt-4o",
+ "gen": 7,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "transaction_hour",
+   "expr": "(df['Time'] // 3600) % 24",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "transaction_amount_log",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_to_mean_ratio",
+   "expr": "df['Amount'] / df['Amount'].mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "high_amount_flag",
+   "expr": "(df['Amount'] > df['Amount'].quantile(0.95)).astype(int)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "time_since_last_transaction",
+   "expr": "df['Time'].diff().fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "daily_transaction_count",
+   "expr": "df.groupby(df['Time'] // 86400)['Time'].transform('count')",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "amount_relative_to_day_mean",
+   "expr": "df['Amount'] - df.groupby(df['Time'] // 86400)['Amount'].transform('mean')",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "consecutive_transactions",
+   "expr": "df['Time'].diff().le(600).cumsum()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_standard_score",
+   "expr": "(df['Amount'] - df['Amount'].mean()) / df['Amount'].std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "median_amount_last_10",
+   "expr": "df['Amount'].rolling(window=10, min_periods=1).median()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ]
+}

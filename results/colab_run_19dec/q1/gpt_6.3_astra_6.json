@@ -1,0 +1,87 @@
+{
+ "model": "gpt-6.3-astra",
+ "gen": 6,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "amount_log",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_sin",
+   "expr": "np.sin(2 * np.pi * df['Time'] / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_cos",
+   "expr": "np.cos(2 * np.pi * df['Time'] / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "is_zero_amount",
+   "expr": "df['Amount'].eq(0).astype('int8')",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "is_round_amount",
+   "expr": "((df['Amount'] > 0) & ((df['Amount'].mul(100).round().astype('int64') % 1000) == 0)).astype('int8')",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "transaction_time_gap",
+   "expr": "df['Time'].diff().fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_rolling_zscore_100",
+   "expr": "((df['Amount'] - df['Amount'].shift(1).rolling(100, min_periods=10).mean()) / (df['Amount'].shift(1).rolling(100, min_periods=10).std() + 1e-6)).fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_to_median_ratio_100",
+   "expr": "(df['Amount'] / df['Amount'].shift(1).rolling(100, min_periods=10).median().clip(lower=0.01)).fillna(1.0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_l2_norm",
+   "expr": "np.sqrt(df[[f'V{i}' for i in range(1, 29)]].pow(2).sum(axis=1))",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_max_abs",
+   "expr": "df[[f'V{i}' for i in range(1, 29)]].abs().max(axis=1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "model": "qwen3.5:9b",
+ "gen": 8,
+ "n_proposed": 9,
+ "rows": [
+  {
+   "feature": "amount_log",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "rolling_mean_amount",
+   "expr": "df.groupby('Time').transform(lambda x: x['Amount'].rolling(window=60, min_periods=1).mean())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "rolling_std_amount",
+   "expr": "df.groupby('Time').transform(lambda x: x['Amount'].rolling(window=60, min_periods=1).std())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "hour_sin",
+   "expr": "np.sin(2 * np.pi * (df.groupby('Time').cumcount() // 3600) % 24)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "day_of_week",
+   "expr": "(pd.to_datetime(df['Time'], unit='s').dt.dayofweek)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "spending_velocity",
+   "expr": "df.groupby('Time').cumcount() / (df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_outlier_score",
+   "expr": "df[['V1','V2']].apply(lambda x: np.sqrt(x**2).sum() / df[['V1','V2']].std().iloc[:2].mean())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "ValueError"
+  },
+  {
+   "feature": "tx_count_window",
+   "expr": "df.groupby('Time').transform(lambda x: x.groupby(x.index).cumcount() // 3600)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "timeout"
+  },
+  {
+   "feature": "amount_bin",
+   "expr": "pd.cut(df['Amount'], bins=[0, 100, 500, 2000, np.inf], labels=['low', 'med', 'high', 'very_high'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ]
+}

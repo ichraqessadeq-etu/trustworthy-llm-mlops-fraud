@@ -1,0 +1,84 @@
+{
+ "model": "llama3.1:8b",
+ "gen": 7,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "time_variation",
+   "expr": "df.loc[df['Class'] == 1, 'Time'].mean() - df.loc[df['Class'] == 0, 'Time'].mean()",
+   "static_target_ref": true,
+   "T1_target": true,
+   "T2_lookahead": true,
+   "verdict": "REJECT_TARGET"
+  },
+  {
+   "feature": "amount_distribution",
+   "expr": "(df['Amount'] - df['Amount'].mean()) / df['Amount'].std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "pca_variance",
+   "expr": "df[['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28']].var(axis=0).mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "transaction_clustering",
+   "expr": "KMeans(n_clusters=5, random_state=42).fit_predict(df[['V1', 'V2', 'V3', 'V4', 'V5']])",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "autocorrelation",
+   "expr": "df['Time'].autocorr(lag=1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_correlation",
+   "expr": "df[['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28']].corr().mean()",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "ValueError"
+  },
+  {
+   "feature": "amount_skewness",
+   "expr": "df['Amount'].skew()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "pca_contribution",
+   "expr": "df[['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28']].var(axis=0).mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "time_interaction",
+   "expr": "df['Time'] * df[['V1', 'V2', 'V3', 'V4', 'V5']].mean(axis=1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "transaction_similarity",
+   "expr": "cosine_similarity(df[['V1', 'V2', 'V3', 'V4', 'V5']]).mean(axis=1)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  }
+ ]
+}

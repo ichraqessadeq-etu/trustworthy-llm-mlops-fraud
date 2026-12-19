@@ -1,0 +1,81 @@
+{
+ "model": "gemma4:12b",
+ "gen": 6,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "tx_velocity_1min",
+   "expr": "df.groupby('User_ID')['Time'].transform(lambda x: x.rolling('1min').count())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "amt_z_score",
+   "expr": "(df['Amount'] - df.groupby('User_ID')['Amount'].transform('mean')) / df.groupby('User_ID')['Amount'].transform('std')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "time_sin",
+   "expr": "np.sin(2 * np.pi * df['Time'] / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_dist_from_median",
+   "expr": "np.linalg.norm(df[['V1','V2','V3']].sub(df[['V1','V2','V3']].median()), axis=1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "amt_rolling_std",
+   "expr": "df.groupby('User_ID')['Amount'].transform(lambda x: x.rolling(window=10).std())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "sec_since_last",
+   "expr": "df.groupby('User_ID')['Time'].diff().fillna(0)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "is_high_value",
+   "expr": "(df['Amount'] > df['Amount'].quantile(0.95)).astype(int)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "pca_primary_sum",
+   "expr": "df[['V1','V2','V3','V4','V5']].abs().sum(axis=1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "user_tx_count_30d",
+   "expr": "df.groupby('User_ID')['Time'].transform(lambda x: (x < (x.max() - 30*86400)).sum())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "amt_ratio_to_avg",
+   "expr": "df['Amount'] / df.groupby('User_ID')['Amount'].transform(lambda x: x.rolling(window=5).mean())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  }
+ ]
+}

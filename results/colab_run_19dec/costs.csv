@@ -1,0 +1,7 @@
+backend,model,calls,tok_in,tok_out,seconds,usd
+ollama,gemma4:12b,136,172138,30348,1573.5,0.0
+ollama,llama3.1:8b,136,144518,25390,1241.7,0.0
+ollama,mistral:7b,136,182491,26096,1068.1,0.0
+ollama,qwen3.5:9b,136,168211,38110,1845.8,0.0
+openai,gpt-4o,136,144565,23395,251.4,0.595
+openai,gpt-6.3-astra,136,144429,68014,1160.4,

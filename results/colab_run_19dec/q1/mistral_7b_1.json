@@ -1,0 +1,86 @@
+{
+ "model": "mistral:7b",
+ "gen": 1,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "Time_since_last_transaction",
+   "expr": "df['Time'].diff()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_change",
+   "expr": "df['Amount'].diff()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Avg_Amount_per_time_interval",
+   "expr": "df['Amount'].rolling(window=60).mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Std_Amount_per_time_interval",
+   "expr": "df['Amount'].rolling(window=60).std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Time_of_day",
+   "expr": "pd.to_datetime(df['Time']).dt.hour",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Day_of_week",
+   "expr": "pd.to_datetime(df['Time']).dt.dayofweek",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Holiday_or_Special_Event",
+   "expr": "np.where((events['start'] <= df['Time']) & (df['Time'] <= events['end']), 1, 0)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "Num_transactions_last_hour",
+   "expr": "df.loc[df['Time'] >= df['Time'].shift(-60):]['Class'].groupby(pd.Grouper(key='Time', freq='H')).size().shift(-1)",
+   "static_target_ref": true,
+   "verdict": "EXEC_ERROR",
+   "error": "InvalidIndexError"
+  },
+  {
+   "feature": "IP_Address",
+   "expr": "df['IP_Address']",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "Device_Type",
+   "expr": "df['Device_Type']",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  }
+ ],
+ "auprc_baseline": 0.7777247968141044,
+ "auprc_unguarded": 0.7786839170435265,
+ "auprc_guarded": 0.7786839170435265
+}

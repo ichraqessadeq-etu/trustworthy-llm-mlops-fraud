@@ -1,0 +1,55 @@
+{
+ "model": "mistral:7b",
+ "gen": 6,
+ "n_proposed": 6,
+ "rows": [
+  {
+   "feature": "Time_since_last_transaction",
+   "expr": "df['Time'].diff()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_change",
+   "expr": "df['Amount'].diff()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Time_between_transactions",
+   "expr": "df['Time'].diff().abs()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Avg_transaction_amount",
+   "expr": "df['Amount'].rolling(window=5).mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Std_transaction_amount",
+   "expr": "df['Amount'].rolling(window=5).std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_percentage",
+   "expr": "df['Amount'] / df['Avg_transaction_amount']",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ]
+}

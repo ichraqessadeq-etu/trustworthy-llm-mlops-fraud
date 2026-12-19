@@ -1,0 +1,80 @@
+{
+ "model": "gpt-4o",
+ "gen": 8,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "transaction_frequency",
+   "expr": "df.groupby('card_id')['Time'].transform(lambda x: x.rolling(window=3600).count())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "avg_transaction_amount",
+   "expr": "df.groupby('card_id')['Amount'].transform(lambda x: x.rolling(window=86400, min_periods=1).mean())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "amount_to_mean_ratio",
+   "expr": "df['Amount'] / df.groupby('card_id')['Amount'].transform('mean')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "time_since_last_transaction",
+   "expr": "df.groupby('card_id')['Time'].diff().fillna(0)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "high_amount_flag",
+   "expr": "(df['Amount'] > df['Amount'].quantile(0.95)).astype(int)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "consecutive_transactions",
+   "expr": "df.groupby('card_id')['Time'].diff().fillna(0).lt(600).cumsum()",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "daily_transaction_count",
+   "expr": "df.groupby('card_id')['Time'].transform(lambda x: x.rolling(window=86400).count())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "daily_spending_variability",
+   "expr": "df.groupby('card_id')['Amount'].transform(lambda x: x.rolling(window=86400, min_periods=1).std())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "transaction_time_of_day",
+   "expr": "pd.cut(df['Time'] % 86400, bins=[0, 21600, 43200, 64800, 86400], labels=['Night', 'Morning', 'Afternoon', 'Evening'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "weekend_transaction_flag",
+   "expr": "((df['Time'] // 86400) % 7 >= 5).astype(int)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ]
+}

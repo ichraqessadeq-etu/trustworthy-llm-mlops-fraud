@@ -1,0 +1,70 @@
+{
+ "model": "llama3.1:8b",
+ "gen": 8,
+ "n_proposed": 9,
+ "rows": [
+  {
+   "feature": "ToD",
+   "expr": "pd.cut(df['Time'], bins=[0, 8, 16, 24], labels=['Night', 'Morning', 'Afternoon', 'Evening'])",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "ValueError"
+  },
+  {
+   "feature": "TF",
+   "expr": "df.groupby('CustomerID')['TransactionID'].transform('count')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "ATV",
+   "expr": "df.groupby('CustomerID')['Amount'].transform('mean')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "SDTA",
+   "expr": "df.groupby('CustomerID')['Amount'].transform('std')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "TSLT",
+   "expr": "df.groupby('CustomerID')['Time'].transform('max') - df['Time']",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "NTSL",
+   "expr": "df.groupby(['CustomerID', 'Location'])['TransactionID'].transform('count')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "ALBT",
+   "expr": "df.groupby(['CustomerID', 'Location'])['Amount'].transform('mean')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "SDLT",
+   "expr": "df.groupby(['CustomerID', 'Location'])['Amount'].transform('std')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "TODLT",
+   "expr": "pd.cut(df.groupby('CustomerID')['Time'].transform('max'), bins=[0, 8, 16, 24], labels=['Night', 'Morning', 'Afternoon', 'Evening'])",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  }
+ ]
+}

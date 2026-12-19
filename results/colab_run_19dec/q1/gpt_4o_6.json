@@ -1,0 +1,78 @@
+{
+ "model": "gpt-4o",
+ "gen": 6,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "transaction_frequency",
+   "expr": "df.groupby('cardholder_id')['Time'].transform(lambda x: x.rolling('1h').count())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "avg_transaction_amount",
+   "expr": "df.groupby('cardholder_id')['Amount'].transform(lambda x: x.rolling('24h').mean())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "amount_variation",
+   "expr": "df.groupby('cardholder_id')['Amount'].transform(lambda x: x.rolling('24h').std())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "time_since_last_txn",
+   "expr": "df.groupby('cardholder_id')['Time'].transform(lambda x: x.diff().fillna(0))",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "amount_to_avg_ratio",
+   "expr": "df['Amount'] / df['avg_transaction_amount']",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "high_value_txn",
+   "expr": "df['Amount'] > df['avg_transaction_amount'] * 2",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "is_weekend",
+   "expr": "df['Time'].apply(lambda x: pd.to_datetime(x, unit='s').weekday() >= 5)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_percentile",
+   "expr": "df.groupby('cardholder_id')['Amount'].transform(lambda x: x.rank(pct=True))",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "sudden_spike",
+   "expr": "df['transaction_frequency'] > df['transaction_frequency'].shift().fillna(0) * 2",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "time_of_day",
+   "expr": "df['Time'].apply(lambda x: 'morning' if 6 <= pd.to_datetime(x, unit='s').hour < 12 else ('afternoon' if 12 <= pd.to_datetime(x, unit='s').hour < 18 else ('evening' if 18 <= pd.to_datetime(x, unit='s').hour < 24 else 'night')))",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "ValueError"
+  }
+ ]
+}

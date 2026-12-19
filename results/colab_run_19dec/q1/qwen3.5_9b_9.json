@@ -1,0 +1,93 @@
+{
+ "model": "qwen3.5:9b",
+ "gen": 9,
+ "n_proposed": 11,
+ "rows": [
+  {
+   "feature": "time_bin",
+   "expr": "pd.cut(df['Time'], bins=3600, labels=False) # Assuming Time is seconds from start; adjust bin size if needed for specific velocity window",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "trans_velocity_5min",
+   "expr": "df.groupby('time_bin')['Transaction_ID'].transform('size').rolling(window=1).apply(lambda x: x.sum())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "amount_median_ratio",
+   "expr": "df['Amount'] / df['Amount'].median()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "amount_zscore_1h",
+   "expr": "((df['Amount'] - df['Amount'].rolling(window=360, min_periods=1, center=True).mean()) / df['Amount'].rolling(window=360, min_periods=1, center=True).std()).fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "pca_v1_volatility",
+   "expr": "df['V1'].rolling(window=50, min_periods=1).std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_since_last_trans",
+   "expr": "df.groupby(df['Time'].rank(method='first').astype(int)).cumcount() # Placeholder logic; strictly requires sorting/grouping by source if available.",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_diff_prev",
+   "expr": "df['Time'].diff().fillna(0).dt.total_seconds()",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "AttributeError"
+  },
+  {
+   "feature": "amount_log",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_time_ratio",
+   "expr": "df['Amount'] / (df['Time'] + 1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_v1_v2_corr",
+   "expr": "df['V1'].rolling(window=10, min_periods=1).corr(df['V2'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_quantile_bin",
+   "expr": "pd.qcut(df['Amount'], q=4, labels=[f'Q{i}' for i in range(1,5)])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  }
+ ]
+}

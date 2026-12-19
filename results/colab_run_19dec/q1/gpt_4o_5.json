@@ -1,0 +1,87 @@
+{
+ "model": "gpt-4o",
+ "gen": 5,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "transaction_hour",
+   "expr": "(df['Time'] // 3600) % 24",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "log_amount",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_to_mean_ratio",
+   "expr": "df['Amount'] / df['Amount'].mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "rolling_mean_amount_10",
+   "expr": "df['Amount'].rolling(window=10, min_periods=1).mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_since_last_transaction",
+   "expr": "df['Time'].diff().fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_zscore",
+   "expr": "(df['Amount'] - df['Amount'].mean()) / df['Amount'].std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "transactions_last_hour",
+   "expr": "df['Time'].rolling(window=3600, min_periods=1).apply(lambda x: len(x), raw=False)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "cumulative_amount",
+   "expr": "df['Amount'].cumsum()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "day_of_week",
+   "expr": "(df['Time'] // 86400) % 7",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "high_amount_indicator",
+   "expr": "(df['Amount'] > 1000).astype(int)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ]
+}

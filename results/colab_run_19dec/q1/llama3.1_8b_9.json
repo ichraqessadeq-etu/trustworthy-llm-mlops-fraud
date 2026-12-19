@@ -1,0 +1,87 @@
+{
+ "model": "llama3.1:8b",
+ "gen": 9,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "time_anomaly",
+   "expr": "(df['Time'] % (24 * 3600)) / (24 * 3600)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "transaction_rate",
+   "expr": "df.groupby('Time')['Amount'].sum().rolling(100).mean()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "standardized_amount",
+   "expr": "(df['Amount'] - df['Amount'].mean()) / df['Amount'].std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "cumulative_amount",
+   "expr": "df.groupby('Time')['Amount'].cumsum()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_autocorrelation",
+   "expr": "df.groupby('Time')['Amount'].corr(df.groupby('Time')['Amount'].shift(1))",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "transaction_frequency",
+   "expr": "df.groupby('Time')['Amount'].count() / (24 * 3600)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "standardized_v1_v28",
+   "expr": "(df['V1'] - df['V1'].mean()) / df['V1'].std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "cumulative_count",
+   "expr": "df.groupby('Time')['Amount'].cumcount()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_std_dev",
+   "expr": "df.groupby('Time')['Amount'].std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "transaction_amount_distribution",
+   "expr": "df['Amount'].value_counts(normalize=True)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  }
+ ]
+}

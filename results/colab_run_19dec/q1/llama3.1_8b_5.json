@@ -1,0 +1,82 @@
+{
+ "model": "llama3.1:8b",
+ "gen": 5,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "daily_volume",
+   "expr": "df.groupby('Time')['Amount'].transform(lambda x: x.count())",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "avg_amount_hour",
+   "expr": "df.groupby('Time')['Amount'].transform(lambda x: x.mean())",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "std_amount",
+   "expr": "df.groupby('Time')['Amount'].transform(lambda x: x.std())",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "num_transactions_customer",
+   "expr": "df.groupby('Customer')['TransactionID'].transform('count')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "avg_time_between",
+   "expr": "df.groupby('Customer')['Time'].transform(lambda x: x.mean())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "max_amount_customer",
+   "expr": "df.groupby('Customer')['Amount'].transform('max')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "num_similar_transactions",
+   "expr": "df.groupby(['V1', 'V2', 'V3'])['TransactionID'].transform('count')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "avg_feature_value",
+   "expr": "df.groupby(['V1', 'V2', 'V3'])['Amount'].transform(lambda x: x.mean())",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "percent_total_spending",
+   "expr": "df['Amount'] / df.groupby('Customer')['Amount'].transform('sum')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "percent_daily_spending",
+   "expr": "df['Amount'] / df.groupby('Time')['Amount'].transform('sum')",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  }
+ ]
+}

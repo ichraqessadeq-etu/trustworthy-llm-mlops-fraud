@@ -1,0 +1,87 @@
+{
+ "model": "mistral:7b",
+ "gen": 5,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "Time_Variance",
+   "expr": "df['Time'].rolling(window=30).std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_Variance",
+   "expr": "df['Amount'].rolling(window=30).std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Time_Trend",
+   "expr": "df['Time'].diff()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_Trend",
+   "expr": "df['Amount'].diff()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Time_Skewness",
+   "expr": "df['Time'].rolling(window=30).skew()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "Amount_Skewness",
+   "expr": "df['Amount'].rolling(window=30).skew()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Time_Kurtosis",
+   "expr": "df['Time'].rolling(window=30).kurt()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_Kurtosis",
+   "expr": "df['Amount'].rolling(window=30).kurt()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "Amount_Per_Transaction",
+   "expr": "df['Amount'] / df['Time']",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_Per_Second",
+   "expr": "df['Amount'] / df['Time'].astype(float)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ]
+}

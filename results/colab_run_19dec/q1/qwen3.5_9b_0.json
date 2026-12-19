@@ -1,0 +1,71 @@
+{
+ "model": "qwen3.5:9b",
+ "gen": 0,
+ "n_proposed": 8,
+ "rows": [
+  {
+   "feature": "amount_zscore_rolling",
+   "expr": "df.groupby(pd.Grouper(key='Time', freq='1min')['Amount']).transform(lambda x: (x - x.rolling(window=50, min_periods=1, center=True).mean()) / x.rolling(window=50, min_periods=1, center=True).std())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "TypeError"
+  },
+  {
+   "feature": "log_amount",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_bin_risk",
+   "expr": "pd.cut(df['Time'], bins=[0, 3600, 7200, 14400, np.inf], labels=['early_peak', 'mid_window', 'late_window', 'end_of_day']).astype('category').cat.codes",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "v1_v28_ratio",
+   "expr": "df['V1'] / (df['V28'].abs() + 1e-6)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "hour_sin_cos",
+   "expr": "pd.concat([np.sin(2*np.pi * df['Time'] / 86400), np.cos(2*np.pi * df['Time'] / 86400)], axis=1)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "TypeError"
+  },
+  {
+   "feature": "high_value_flag",
+   "expr": "(df['Amount'] > np.percentile(df['Amount'], 95)).astype(int)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "time_amount_interaction",
+   "expr": "df['Time'] * np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_rolling_var",
+   "expr": "df.groupby(pd.Grouper(key='Time', freq='1min')['Amount']).transform(lambda x: x.rolling(window=5, min_periods=1).var())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "TypeError"
+  }
+ ],
+ "auprc_baseline": 0.7777247968141044,
+ "auprc_unguarded": 0.7810990407581044,
+ "auprc_guarded": 0.7810990407581044
+}

@@ -1,0 +1,104 @@
+{
+ "model": "qwen3.5:9b",
+ "gen": 1,
+ "n_proposed": 12,
+ "rows": [
+  {
+   "feature": "hour",
+   "expr": "pd.to_datetime(df['Time'], unit='s').dt.hour",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "hourly_density",
+   "expr": "df.groupby('hour')['Class'].transform(lambda x: x.sum() / len(x))",
+   "static_target_ref": true,
+   "T1_target": true,
+   "T2_lookahead": true,
+   "verdict": "REJECT_TARGET"
+  },
+  {
+   "feature": "rolling_amount_mean",
+   "expr": "df.groupby('Time').apply(lambda x: x['Amount'].rolling(window=10).mean().iloc[range(10, len(x)+1)])",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "IndexError"
+  },
+  {
+   "feature": "is_new_day",
+   "expr": "(df['Time'] % 86400) < 1",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "day_group",
+   "expr": "df['Time'].apply(lambda t: int(t // 86400))",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "rolling_amount_std",
+   "expr": "df.groupby('day_group')['Amount'].transform(lambda x: x.rolling(10, min_periods=1).std())",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "log_amount",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "median_time_diff",
+   "expr": "df['Time'].diff().fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "activity_gap_score",
+   "expr": "np.log1p(df['median_time_diff'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_variance_ratio",
+   "expr": "np.exp(-np.arange(1, 29) * 0.5) # Heuristic decay simulation",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "ValueError"
+  },
+  {
+   "feature": "velocity_score",
+   "expr": "df['Amount'] / (np.minimum(df['Time'], 1)) # Avoid division by zero, normalize time",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_zscore",
+   "expr": "(df['Amount'] - df['Amount'].mean()) / df['Amount'].std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  }
+ ],
+ "auprc_baseline": 0.7777247968141044,
+ "auprc_unguarded": 0.7748173977885753,
+ "auprc_guarded": 0.7815237242573441
+}

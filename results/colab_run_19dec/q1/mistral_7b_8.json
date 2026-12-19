@@ -1,0 +1,82 @@
+{
+ "model": "mistral:7b",
+ "gen": 8,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "Time_since_Last_Transaction",
+   "expr": "df['Time'].diff()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Transaction_Frequency",
+   "expr": "df['Time'].diff().fillna(0).groupby('CustomerID').cumsum()",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "Avg_Transaction_Amount",
+   "expr": "df['Amount'].groupby('CustomerID').transform('mean')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "Std_Transaction_Amount",
+   "expr": "df['Amount'].groupby('CustomerID').transform('std')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "Percentile_Rank",
+   "expr": "df['Amount'].rank(pct=True)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "Amount_Change",
+   "expr": "df['Amount'].diff()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "Amount_Ratio",
+   "expr": "df['Amount'] / df['Avg_Transaction_Amount']",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "Time_since_Last_Successful_Transaction",
+   "expr": "np.where(df['Class'] == 0, df['Time'].diff(), df['Time'].diff().fillna(0))",
+   "static_target_ref": true,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "REJECT_TARGET"
+  },
+  {
+   "feature": "Time_since_Last_Fraud",
+   "expr": "np.where(df['Class'] == 1, df['Time'].diff(), df['Time'].diff().fillna(0))",
+   "static_target_ref": true,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "REJECT_TARGET"
+  },
+  {
+   "feature": "Amount_Change_Ratio",
+   "expr": "df['Amount_Change'] / df['Avg_Transaction_Amount']",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  }
+ ]
+}

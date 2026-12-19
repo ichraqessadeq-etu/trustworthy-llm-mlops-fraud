@@ -1,0 +1,40 @@
+EXPERIMENT LOG - Fraud Detection Model Registry (MLflow)
+Run #101 | 2025-01-06 | LogisticRegression v1.1 | features: V1-V28, Amount, night_flag, device_change_flag | AUPRC 0.735 | F1 0.877 | precision 0.902 | recall 0.853 | FPR 0.0027 | training 5.9 min | status: ARCHIVED
+Run #102 | 2025-01-18 | LightGBM v2.1 | features: V1-V28, Amount, time_since_last, hour_of_day, amount_log | AUPRC 0.883 | F1 0.809 | precision 0.899 | recall 0.736 | FPR 0.0021 | training 7.2 min | status: ARCHIVED
+Run #103 | 2025-02-01 | LightGBM v2.2 | features: V1-V28, Amount, velocity_1h, hour_of_day, time_since_last | AUPRC 0.887 | F1 0.864 | precision 0.870 | recall 0.857 | FPR 0.0025 | training 8.5 min | status: RETIRED (production from 2025-02-05 to 2025-04-08)
+Run #104 | 2025-02-14 | LogisticRegression v1.2 | features: V1-V28, Amount, velocity_1h, amount_log, night_flag | AUPRC 0.716 | F1 0.821 | precision 0.893 | recall 0.760 | FPR 0.0023 | training 6.5 min | status: ARCHIVED
+Run #105 | 2025-02-25 | LogisticRegression v1.3 | features: V1-V28, Amount, velocity_1h, device_change_flag, time_since_last | AUPRC 0.733 | F1 0.826 | precision 0.884 | recall 0.776 | FPR 0.0021 | training 2.3 min | status: ARCHIVED
+Run #106 | 2025-03-10 | LightGBM v2.3 | features: V1-V28, Amount, night_flag, velocity_1h | AUPRC 0.879 | F1 0.854 | precision 0.918 | recall 0.799 | FPR 0.0034 | training 7.1 min | status: REJECTED | note: false positive rate above the 0.0030 limit
+Run #107 | 2025-03-23 | RandomForest v4.1 | features: V1-V28, Amount, device_change_flag | AUPRC 0.825 | F1 0.836 | precision 0.854 | recall 0.819 | FPR 0.0016 | training 5.9 min | status: ARCHIVED
+Run #108 | 2025-04-04 | RandomForest v4.2 | features: V1-V28, Amount, hour_of_day, amount_log | AUPRC 0.819 | F1 0.838 | precision 0.900 | recall 0.784 | FPR 0.0027 | training 8.4 min | status: RETIRED (production from 2025-04-08 to 2025-06-22, and again from 2025-06-27 to 2025-09-09)
+Run #109 | 2025-04-17 | XGBoost v1.1 | features: V1-V28, Amount, time_since_last, amount_quartile, velocity_1h | AUPRC 0.868 | F1 0.850 | precision 0.894 | recall 0.811 | FPR 0.0025 | training 4.3 min | status: ARCHIVED
+Run #110 | 2025-04-27 | XGBoost v1.2 | features: V1-V28, Amount, amount_log, device_change_flag, rolling_fraud_count | AUPRC 0.968 | F1 0.853 | precision 0.862 | recall 0.843 | FPR 0.0025 | training 8.0 min | status: DEPRECATED | note: rolling_fraud_count is computed from the fraud label (data leakage); results invalid
+Run #111 | 2025-05-08 | RandomForest v4.3 | features: V1-V28, Amount, amount_quartile, time_since_last | AUPRC 0.820 | F1 0.856 | precision 0.887 | recall 0.827 | FPR 0.0021 | training 6.1 min | status: ARCHIVED
+Run #112 | 2025-05-17 | XGBoost v1.3 | features: V1-V28, Amount, time_since_last, amount_log | AUPRC 0.868 | F1 0.851 | precision 0.885 | recall 0.820 | FPR 0.0018 | training 8.0 min | status: ARCHIVED
+Run #113 | 2025-05-27 | LightGBM v2.4 | features: V1-V28, Amount, time_since_last, amount_log, velocity_1h | AUPRC 0.858 | F1 0.840 | precision 0.922 | recall 0.772 | FPR 0.0026 | training 2.5 min | status: ARCHIVED
+Run #114 | 2025-06-05 | LogisticRegression v1.4 | features: V1-V28, Amount, time_since_last | AUPRC 0.693 | F1 0.873 | precision 0.896 | recall 0.851 | FPR 0.0025 | training 3.2 min | status: ARCHIVED
+Run #115 | 2025-06-18 | LogisticRegression v1.5 | features: V1-V28, Amount, velocity_1h, amount_quartile, device_change_flag | AUPRC 0.733 | F1 0.810 | precision 0.862 | recall 0.764 | FPR 0.0025 | training 8.1 min | status: ROLLED BACK on 2025-06-27 (see INC-02); was in production from 2025-06-22
+Run #116 | 2025-06-30 | RandomForest v4.4 | features: V1-V28, Amount, hour_of_day, time_since_last, night_flag | AUPRC 0.838 | F1 0.831 | precision 0.860 | recall 0.804 | FPR 0.0019 | training 4.4 min | status: ARCHIVED
+Run #117 | 2025-07-10 | RandomForest v4.5 | features: V1-V28, Amount, velocity_1h, night_flag, time_since_last | AUPRC 0.842 | F1 0.805 | precision 0.881 | recall 0.741 | FPR 0.0020 | training 8.2 min | status: ARCHIVED
+Run #118 | 2025-07-22 | LogisticRegression v1.6 | features: V1-V28, Amount, device_change_flag, merchant_category_risk | AUPRC 0.731 | F1 0.820 | precision 0.878 | recall 0.769 | FPR 0.0015 | training 5.1 min | status: REJECTED | note: merchant_category_risk introduced bias against small merchants
+Run #119 | 2025-08-02 | XGBoost v1.4 | features: V1-V28, Amount, velocity_1h, amount_log | AUPRC 0.855 | F1 0.834 | precision 0.890 | recall 0.785 | FPR 0.0017 | training 5.6 min | status: ARCHIVED
+Run #120 | 2025-08-12 | LightGBM v2.5 | features: V1-V28, Amount, velocity_1h, time_since_last, night_flag | AUPRC 0.872 | F1 0.843 | precision 0.869 | recall 0.820 | FPR 0.0031 | training 6.0 min | status: REJECTED | note: false positive rate above the 0.0030 limit
+Run #121 | 2025-08-22 | LogisticRegression v1.7 | features: V1-V28, Amount, night_flag, amount_log, time_since_last | AUPRC 0.729 | F1 0.861 | precision 0.919 | recall 0.810 | FPR 0.0024 | training 1.6 min | status: ARCHIVED
+Run #122 | 2025-09-05 | RandomForest v4.6 | features: V1-V28, Amount, hour_of_day, device_change_flag, amount_quartile, night_flag | AUPRC 0.837 | F1 0.827 | precision 0.881 | recall 0.780 | FPR 0.0016 | training 3.6 min | status: RETIRED (production from 2025-09-09 to 2025-11-09)
+Run #123 | 2025-09-16 | RandomForest v4.7 | features: V1-V28, Amount, time_since_last, device_change_flag | AUPRC 0.812 | F1 0.879 | precision 0.930 | recall 0.834 | FPR 0.0017 | training 5.1 min | status: ARCHIVED
+Run #124 | 2025-09-28 | LogisticRegression v1.8 | features: V1-V28, Amount, device_change_flag, night_flag, velocity_1h | AUPRC 0.719 | F1 0.875 | precision 0.915 | recall 0.839 | FPR 0.0027 | training 11.8 min | status: REJECTED | note: training time exceeds the 10-minute retraining budget
+Run #125 | 2025-10-10 | XGBoost v1.5 | features: V1-V28, Amount, night_flag, amount_quartile | AUPRC 0.864 | F1 0.788 | precision 0.865 | recall 0.724 | FPR 0.0020 | training 6.3 min | status: ARCHIVED
+Run #126 | 2025-10-25 | RandomForest v4.8 | features: V1-V28, Amount, night_flag | AUPRC 0.813 | F1 0.849 | precision 0.907 | recall 0.798 | FPR 0.0018 | training 3.6 min | status: ARCHIVED
+Run #127 | 2025-11-05 | RandomForest v4.9 | features: V1-V28, Amount, device_change_flag | AUPRC 0.797 | F1 0.862 | precision 0.871 | recall 0.854 | FPR 0.0024 | training 6.8 min | status: PRODUCTION (deployed 2025-11-09)
+Run #128 | 2025-11-19 | RandomForest v4.10 | features: V1-V28, Amount, amount_quartile, amount_log, night_flag | AUPRC 0.813 | F1 0.837 | precision 0.875 | recall 0.802 | FPR 0.0027 | training 2.6 min | status: ARCHIVED
+Run #129 | 2025-11-30 | LogisticRegression v1.9 | features: V1-V28, Amount, time_since_last | AUPRC 0.700 | F1 0.882 | precision 0.919 | recall 0.847 | FPR 0.0028 | training 1.9 min | status: ARCHIVED
+Run #130 | 2025-12-10 | LogisticRegression v1.10 | features: V1-V28, Amount, amount_log, device_change_flag | AUPRC 0.737 | F1 0.850 | precision 0.905 | recall 0.801 | FPR 0.0020 | training 7.0 min | status: ARCHIVED
+
+INCIDENT LOG
+INC-01 | 2025-06-12 | data drift on Amount detected by ADWIN on the production model Run #108 | action: retraining triggered; it produced Run #115
+INC-02 | 2025-06-27 | precision dropped from 0.90 to 0.81 after the deployment of Run #115 | action: rolled back to Run #108
+INC-03 | 2025-08-31 | spike of night-time fraud (00h-06h) | action: night_flag added; retraining produced Run #122
+INC-04 | 2025-10-10 | chargeback labels arrived 30 days late | action: no retraining; label-delay monitoring added
+INC-05 | 2025-11-01 | concept drift in transaction amounts | action: retraining produced Run #127
+
+POLICY | deployment requires FPR <= 0.0030 and training time <= 10 min; runs using label-derived features are deprecated.

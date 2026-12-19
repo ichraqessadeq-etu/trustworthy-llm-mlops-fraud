@@ -1,0 +1,87 @@
+{
+ "model": "gpt-6.3-astra",
+ "gen": 1,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "amount_log",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_robust_zscore",
+   "expr": "0.6745 * (df['Amount'] - amount_median) / (amount_mad + 1e-8)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "time_sin",
+   "expr": "np.sin(2 * np.pi * (df['Time'] % 86400) / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_cos",
+   "expr": "np.cos(2 * np.pi * (df['Time'] % 86400) / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_l2_norm",
+   "expr": "np.sqrt(df[[f'V{i}' for i in range(1, 29)]].pow(2).sum(axis=1))",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_max_abs",
+   "expr": "df[[f'V{i}' for i in range(1, 29)]].abs().max(axis=1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_extreme_count",
+   "expr": "df[[f'V{i}' for i in range(1, 29)]].sub(pca_mean).div(pca_std + 1e-8).abs().gt(3).sum(axis=1)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "amount_is_round",
+   "expr": "((df['Amount'] > 0) & ((df['Amount'] * 100).round().mod(1000).eq(0))).astype('int8')",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_since_prev_tx",
+   "expr": "df['Time'].diff().fillna(-1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_rolling_deviation",
+   "expr": "np.log1p(df['Amount']) - np.log1p(df['Amount'].shift(1).rolling(window=100, min_periods=10).median().fillna(amount_median))",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  }
+ ],
+ "auprc_baseline": 0.7777247968141044,
+ "auprc_unguarded": 0.7683876455975635,
+ "auprc_guarded": 0.7683876455975635
+}

@@ -1,0 +1,86 @@
+{
+ "model": "gpt-6.3-astra",
+ "gen": 2,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "amount_log",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_robust_zscore",
+   "expr": "0.67449 * (df['Amount'] - train_df['Amount'].median()) / ((train_df['Amount'] - train_df['Amount'].median()).abs().median() + 1e-8)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "time_sin",
+   "expr": "np.sin(2 * np.pi * (df['Time'] % 86400) / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_cos",
+   "expr": "np.cos(2 * np.pi * (df['Time'] % 86400) / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "is_round_amount",
+   "expr": "((df['Amount'] > 0) & ((df['Amount'] * 100).round().mod(1000) == 0)).astype('int8')",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_cent_fraction",
+   "expr": "(df['Amount'] * 100).round().mod(100).astype('int16')",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_standardized_norm",
+   "expr": "((df.loc[:, 'V1':'V28'] - train_df.loc[:, 'V1':'V28'].mean()).div(train_df.loc[:, 'V1':'V28'].std(ddof=0) + 1e-8).pow(2).sum(axis=1, skipna=False)).pow(0.5)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "pca_max_abs_zscore",
+   "expr": "(df.loc[:, 'V1':'V28'] - train_df.loc[:, 'V1':'V28'].mean()).div(train_df.loc[:, 'V1':'V28'].std(ddof=0) + 1e-8).abs().max(axis=1, skipna=False)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "pca_outlier_count",
+   "expr": "(df.loc[:, 'V1':'V28'] - train_df.loc[:, 'V1':'V28'].mean()).div(train_df.loc[:, 'V1':'V28'].std(ddof=0) + 1e-8).abs().gt(3).sum(axis=1).astype('int8')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "transaction_velocity_60s",
+   "expr": "np.searchsorted(df['Time'].to_numpy(), df['Time'].to_numpy(), side='left') - np.searchsorted(df['Time'].to_numpy(), df['Time'].to_numpy() - 60, side='left')",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ],
+ "auprc_baseline": 0.7777247968141044,
+ "auprc_unguarded": 0.7691568899672017,
+ "auprc_guarded": 0.7691568899672017
+}

@@ -1,0 +1,49 @@
+{
+ "model": "qwen3.5:9b",
+ "gen": 3,
+ "n_proposed": 5,
+ "rows": [
+  {
+   "feature": "last_hour_count",
+   "expr": "df.groupby('card_id').apply(lambda x: (x['Time'].diff().dt.total_seconds() < 3600).sum()).reset_index(drop=True) # Note: Requires grouping logic in actual pipeline, simplified here for single-row context.",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "amount_percentile_rank",
+   "expr": "df['Amount'].rank(pct=True)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "amount_global_zscore",
+   "expr": "(df['Amount'] - df['Amount'].rolling(window=1000).mean()) / df['Amount'].rolling(window=1000).std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_top5_magnitude",
+   "expr": "df[['V1','V2','V3','V4','V5']].abs().sum(axis=1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "log_amount",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ],
+ "auprc_baseline": 0.7777247968141044,
+ "auprc_unguarded": 0.7769978782661814,
+ "auprc_guarded": 0.7769978782661814
+}

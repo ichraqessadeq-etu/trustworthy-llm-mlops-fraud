@@ -1,0 +1,81 @@
+{
+ "model": "gpt-4o",
+ "gen": 9,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "transaction_frequency",
+   "expr": "df.groupby('user_id')['Time'].transform(lambda x: x.diff().fillna(0).lt(86400).sum())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "amount_deviation",
+   "expr": "df['Amount'] - df.groupby('user_id')['Amount'].transform('mean')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "time_since_last",
+   "expr": "df.groupby('user_id')['Time'].diff().fillna(0)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "amount_ratio",
+   "expr": "df['Amount'] / df.groupby('user_id')['Amount'].transform('median')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "hour_of_day",
+   "expr": "(df['Time'] // 3600) % 24",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "high_risk_country",
+   "expr": "df['country'].apply(lambda x: 1 if x in high_risk_countries else 0)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "cumulative_amount",
+   "expr": "df.groupby('user_id')['Amount'].transform(lambda x: x.rolling(window=24, min_periods=1).sum())",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "pca_sum",
+   "expr": "df.loc[:, 'V1':'V28'].sum(axis=1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "is_weekend",
+   "expr": "df['Time'].apply(lambda x: 1 if (x // 86400) % 7 in [5, 6] else 0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "day_night_indicator",
+   "expr": "df['hour_of_day'].apply(lambda x: 1 if 6 <= x < 18 else 0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ]
+}

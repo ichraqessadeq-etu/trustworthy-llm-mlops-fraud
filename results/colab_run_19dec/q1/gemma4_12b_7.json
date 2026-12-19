@@ -1,0 +1,84 @@
+{
+ "model": "gemma4:12b",
+ "gen": 7,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "tx_velocity_1h",
+   "expr": "df.groupby('user_id')['Time'].transform(lambda x: x.diff().dt.total_seconds() < 3600).sum()",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "amt_z_score",
+   "expr": "(df['Amount'] - df.groupby('user_id')['Amount'].transform('mean')) / df.groupby('user_id')['Amount'].transform('std')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "time_sin",
+   "expr": "np.sin(2 * np.pi * df['Time'] / (2 * 86400))",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "log_amount",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_core_variance",
+   "expr": "df['V1'] + df['V2'] + df['V3']",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "burst_ratio",
+   "expr": "df['Amount'] / (df.groupby('user_id')['Amount'].transform(lambda x: x.rolling(5).mean()).fillna(df['Amount']))",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "KeyError"
+  },
+  {
+   "feature": "dist_from_median",
+   "expr": "(df['Amount'] - df['Amount'].median()).abs()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "is_weekend",
+   "expr": "df['Time'].apply(lambda x: 1 if (x // 86400) % 7 in [5, 6] else 0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "v1_v2_interaction",
+   "expr": "df['V1'] * df['V2']",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amt_per_sec",
+   "expr": "df['Amount'] / (df['Time'] + 1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ]
+}

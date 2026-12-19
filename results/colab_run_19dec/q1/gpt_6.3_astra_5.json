@@ -1,0 +1,82 @@
+{
+ "model": "gpt-6.3-astra",
+ "gen": 5,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "amount_log",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_robust_zscore",
+   "expr": "(df['Amount'] - amount_median) / max(amount_iqr, 1e-8)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "time_sin",
+   "expr": "np.sin(2 * np.pi * (df['Time'] % 86400) / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_cos",
+   "expr": "np.cos(2 * np.pi * (df['Time'] % 86400) / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_since_prev_tx",
+   "expr": "df['Time'].diff().fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "tx_count_60s",
+   "expr": "df.set_index(pd.to_timedelta(df['Time'], unit='s'))['Amount'].rolling('60s', closed='left').count().fillna(0).to_numpy()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_to_rolling_mean_100",
+   "expr": "df['Amount'] / (df['Amount'].shift(1).rolling(100, min_periods=1).mean().fillna(amount_median) + 1e-8)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "pca_l2_distance",
+   "expr": "np.sqrt(((df[pca_cols] - pca_mean) / pca_std).pow(2).sum(axis=1))",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "pca_max_abs_zscore",
+   "expr": "((df[pca_cols] - pca_mean) / pca_std).abs().max(axis=1)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "pca_outlier_count",
+   "expr": "(((df[pca_cols] - pca_mean) / pca_std).abs() > 3).sum(axis=1)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  }
+ ]
+}

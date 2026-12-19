@@ -1,0 +1,53 @@
+module,item,criterion,gpt4o_judge,rater_author,rater_independent
+M1,Transaction Hour,Relevance,4.0,4,4
+M1,Transaction Hour,Explainability,5.0,5,5
+M1,Transaction Hour,Drift robustness,3.0,3,3
+M1,Transaction Day,Relevance,3.0,3,3
+M1,Transaction Day,Explainability,5.0,4,5
+M1,Transaction Day,Drift robustness,3.0,2,3
+M1,Amount Log Transformation,Relevance,4.0,4,4
+M1,Amount Log Transformation,Explainability,4.0,4,4
+M1,Amount Log Transformation,Drift robustness,4.0,4,4
+M1,Amount to Mean Ratio,Relevance,4.0,3,3
+M1,Amount to Mean Ratio,Explainability,4.0,5,4
+M1,Amount to Mean Ratio,Drift robustness,3.0,2,2
+M1,Consecutive Transaction Time Difference,Relevance,5.0,2,2
+M1,Consecutive Transaction Time Difference,Explainability,4.0,3,3
+M1,Consecutive Transaction Time Difference,Drift robustness,3.0,2,2
+M1,High Frequency Transaction Flag,Relevance,5.0,2,3
+M1,High Frequency Transaction Flag,Explainability,5.0,4,4
+M1,High Frequency Transaction Flag,Drift robustness,3.0,2,2
+M1,Amount Quartile,Relevance,3.0,3,3
+M1,Amount Quartile,Explainability,4.0,5,4
+M1,Amount Quartile,Drift robustness,3.0,2,2
+M1,PCA Component Interaction,Relevance,3.0,2,2
+M1,PCA Component Interaction,Explainability,2.0,1,2
+M1,PCA Component Interaction,Drift robustness,4.0,2,3
+M1,Rolling Transaction Count  [FUITE: utilise Class],Relevance,4.0,1,1
+M1,Rolling Transaction Count  [FUITE: utilise Class],Explainability,3.0,2,1
+M1,Rolling Transaction Count  [FUITE: utilise Class],Drift robustness,3.0,1,1
+M1,Transaction Amount Z-Score,Relevance,4.0,4,3
+M1,Transaction Amount Z-Score,Explainability,4.0,5,4
+M1,Transaction Amount Z-Score,Drift robustness,3.0,2,2
+M2,Pipeline CI/CD genere,Syntactic validity,5.0,3,3
+M2,Pipeline CI/CD genere,Completeness,4.0,2,2
+M2,Pipeline CI/CD genere,Reproducibility,4.0,3,3
+M2,Pipeline CI/CD genere,Error handling,4.0,3,3
+M2,Pipeline CI/CD genere,MLflow integration,4.0,3,3
+M3,Analyse de drift,Diagnostic accuracy,4.0,2,3
+M3,Analyse de drift,Root cause plausibility,4.0,3,3
+M3,Analyse de drift,Actionability,4.0,2,2
+M3,Analyse de drift,Technical depth,3.0,2,2
+M3,Analyse de drift,Explainability for auditors,4.0,4,4
+M4,Q1: feature deprecation / data leakage,Response relevance,,5,5
+M4,Q1: feature deprecation / data leakage,Grounding,,5,5
+M4,Q1: feature deprecation / data leakage,Actionability,,5,5
+M4,Q1: feature deprecation / data leakage,Auditability,,4,5
+M4,Q2: concept drift amount,Response relevance,,3,3
+M4,Q2: concept drift amount,Grounding,,2,2
+M4,Q2: concept drift amount,Actionability,,3,3
+M4,Q2: concept drift amount,Auditability,,2,2
+M4,Q3: auditor rejection explanation,Response relevance,,3,4
+M4,Q3: auditor rejection explanation,Grounding,,4,4
+M4,Q3: auditor rejection explanation,Actionability,,3,3
+M4,Q3: auditor rejection explanation,Auditability,,3,3

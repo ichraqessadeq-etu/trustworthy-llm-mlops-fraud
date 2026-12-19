@@ -1,0 +1,71 @@
+{
+ "model": "qwen3.5:9b",
+ "gen": 5,
+ "n_proposed": 8,
+ "rows": [
+  {
+   "feature": "log_amount",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "hour_of_day",
+   "expr": "pd.to_datetime(df['Time'], unit='s').dt.hour",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "is_weekend",
+   "expr": "pd.to_datetime(df['Time'], unit='s').dt.dayofweek >= 5",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_percentile_rank",
+   "expr": "df['Amount'].rank(pct=True)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "time_recency_normalized",
+   "expr": "df['Time'] / df['Time'].max()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "amount_squared",
+   "expr": "df['Amount'] ** 2",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "v1_v2_interaction",
+   "expr": "df['V1'] * df['V2']",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_log_scaled_by_time",
+   "expr": "df['log_amount'] / df['time_recency_normalized']",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  }
+ ]
+}

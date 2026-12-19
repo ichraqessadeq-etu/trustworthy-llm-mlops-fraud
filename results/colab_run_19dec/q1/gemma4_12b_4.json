@@ -1,0 +1,89 @@
+{
+ "model": "gemma4:12b",
+ "gen": 4,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "time_delta",
+   "expr": "df['Time'].diff().fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amt_zscore",
+   "expr": "(df['Amount'] - df['Amount'].mean()) / df['Amount'].std()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "log_amount",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_sin",
+   "expr": "np.sin(2 * np.pi * (df['Time'] % 86400) / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "pca_norm",
+   "expr": "np.sqrt((df[['V1','V2','V3','V4','V5','V6','V7','V8','V9','V10','V11','V12','V13','V14','V15','V16','V17','V18','V19','V20','V21','V22','V23','V24','V25','V26','V27','V28']**2).sum(axis=1))",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "SyntaxError"
+  },
+  {
+   "feature": "amt_rolling_diff",
+   "expr": "df['Amount'] - df['Amount'].rolling(window=5).mean().fillna(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_weighted_amt",
+   "expr": "df['Amount'] * df['Time']",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "cum_sum_amt",
+   "expr": "df['Amount'].cumsum()",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "v1_v2_inter",
+   "expr": "df['V1'] * df['V2']",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_accel",
+   "expr": "df['time_delta'].diff().fillna(0)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ],
+ "auprc_baseline": 0.7777247968141044,
+ "auprc_unguarded": 0.775608479332769,
+ "auprc_guarded": 0.775608479332769
+}

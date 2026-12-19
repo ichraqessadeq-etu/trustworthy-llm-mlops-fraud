@@ -1,0 +1,81 @@
+{
+ "model": "gpt-6.3-astra",
+ "gen": 8,
+ "n_proposed": 10,
+ "rows": [
+  {
+   "feature": "amount_log",
+   "expr": "np.log1p(df['Amount'])",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_robust_deviation",
+   "expr": "(df['Amount'] - amount_median) / max(amount_iqr, 1e-8)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "time_sin",
+   "expr": "np.sin(2 * np.pi * (df['Time'] % 86400) / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "time_cos",
+   "expr": "np.cos(2 * np.pi * (df['Time'] % 86400) / 86400)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "inter_transaction_gap",
+   "expr": "np.log1p(df['Time'].diff().fillna(0).clip(lower=0))",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_rolling_ratio_100",
+   "expr": "(df['Amount'] + 1) / (df['Amount'].shift(1).rolling(100, min_periods=10).mean().fillna(amount_median) + 1)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "pca_anomaly_magnitude",
+   "expr": "np.sqrt(((df[pca_cols] - pca_mean) / pca_std).pow(2).sum(axis=1))",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "pca_max_abs_zscore",
+   "expr": "((df[pca_cols] - pca_mean) / pca_std).abs().max(axis=1)",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "pca_extreme_count",
+   "expr": "(((df[pca_cols] - pca_mean) / pca_std).abs() > 3).sum(axis=1).astype('int8')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  },
+  {
+   "feature": "is_high_value",
+   "expr": "(df['Amount'] > amount_q99).astype('int8')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "NameError"
+  }
+ ]
+}

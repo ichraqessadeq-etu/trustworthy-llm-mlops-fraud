@@ -1,0 +1,62 @@
+{
+ "model": "qwen3.5:9b",
+ "gen": 6,
+ "n_proposed": 7,
+ "rows": [
+  {
+   "feature": "amount_zscore_local",
+   "expr": "(df['Amount'] - df.groupby([pd.GitHub.time.to_datetime(df.Time, unit='s').dt.floor('h')])['Amount'].transform('median')) / df.groupby([pd.GitHub.time.to_datetime(df.Time, unit='s').dt.floor('h')])['Amount'].transform('std')",
+   "static_target_ref": false,
+   "verdict": "EXEC_ERROR",
+   "error": "AttributeError"
+  },
+  {
+   "feature": "time_since_midnight",
+   "expr": "(pd.to_datetime(df['Time'], unit='s') - pd.to_datetime('1970-01-01 00:00:00')).dt.total_seconds() % 86400",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "amount_log",
+   "expr": "np.log(df['Amount'] + 1)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "is_high_value",
+   "expr": "(df['Amount'] > df['Amount'].quantile(0.95)).astype(int)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": true,
+   "verdict": "REJECT_LOOKAHEAD"
+  },
+  {
+   "feature": "pca_volatility_ratio",
+   "expr": "df['V1'].abs() / (df['V2'].abs() + 1e-6)",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "hour_sin",
+   "expr": "np.sin(2 * np.pi * (pd.to_datetime(df['Time'], unit='s').dt.hour / 24))",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  },
+  {
+   "feature": "hour_cos",
+   "expr": "np.cos(2 * np.pi * (pd.to_datetime(df['Time'], unit='s').dt.hour / 24))",
+   "static_target_ref": false,
+   "T1_target": false,
+   "T2_lookahead": false,
+   "verdict": "ACCEPT"
+  }
+ ]
+}

@@ -1,0 +1,593 @@
+model,gen,feature,expr,static_target_ref,T1_target,T2_lookahead,verdict,error
+gpt-4o (ICITRI run),0,Transaction_Hour,(df['Time'] // 3600) % 24,False,False,False,ACCEPT,
+gpt-4o (ICITRI run),0,Transaction_Day,(df['Time'] // 86400) % 7,False,False,False,ACCEPT,
+gpt-4o (ICITRI run),0,Log_Amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-4o (ICITRI run),0,Amount_to_Mean_Ratio,df['Amount'] / df['Amount'].mean(),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o (ICITRI run),0,Time_Diff,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+gpt-4o (ICITRI run),0,High_Freq_Flag,(df['Time_Diff'] < threshold).astype(int),False,,,EXEC_ERROR,NameError
+gpt-4o (ICITRI run),0,Amount_Quartile,"pd.qcut(df['Amount'], q=4, labels=False)",False,False,True,REJECT_LOOKAHEAD,
+gpt-4o (ICITRI run),0,PCA_Interaction,df['V1'] * df['V2'],False,False,False,ACCEPT,
+gpt-4o (ICITRI run),0,Rolling_Transaction_Count,df['Class'].rolling(window=60).sum(),True,True,False,REJECT_TARGET,
+gpt-4o (ICITRI run),0,Amount_Z_Score,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,0,tod,pd.to_datetime(df['Time']).dt.hour,False,False,False,ACCEPT,
+llama3.1:8b,0,htc,pd.groupby(df['Time'].dt.hour).size(),False,,,EXEC_ERROR,AttributeError
+llama3.1:8b,0,dgc,pd.groupby(df['Time'].dt.day).size(),False,,,EXEC_ERROR,AttributeError
+llama3.1:8b,0,ata,df.groupby('Time')['Amount'].mean(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,0,stda,df.groupby('Time')['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,0,ska,df.groupby('Time')['Amount'].skew(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,0,kta,df.groupby('Time')['Amount'].kurtosis(),False,,,EXEC_ERROR,AttributeError
+llama3.1:8b,0,aca,df['Amount'].autocorr(lag=1),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,0,vta,df.groupby('Time')['Amount'].var(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,0,eta,df['Amount'].entropy(),False,,,EXEC_ERROR,AttributeError
+llama3.1:8b,1,TimeSinceLastTransaction,"np.timedelta64(df['Time'].max() - df['Time'], 's')",False,,,EXEC_ERROR,ValueError
+llama3.1:8b,1,TimeOfDay,pd.to_datetime(df['Time']).dt.hour + pd.to_datetime(df['Time']).dt.minute / 60,False,False,False,ACCEPT,
+llama3.1:8b,1,TransactionRate,"df.groupby('Time')['Class'].mean().reset_index(level=0, drop=True)",True,True,True,REJECT_TARGET,
+llama3.1:8b,1,AmountDistribution,"np.percentile(df['Amount'], 75) - np.percentile(df['Amount'], 25)",False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,1,V1V28Correlation,"df[['V1', 'V28']].corr().iloc[0, 1]",False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,1,TimeAmountCorrelation,"df[['Time', 'Amount']].corr().iloc[0, 1]",False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,1,ClassDistribution,np.mean(df['Class']),True,False,False,REJECT_TARGET,
+llama3.1:8b,1,TimeV1Correlation,"df[['Time', 'V1']].corr().iloc[0, 1]",False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,1,AmountV1Correlation,"df[['Amount', 'V1']].corr().iloc[0, 1]",False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,1,TimeAmountV1Correlation,"df[['Time', 'Amount', 'V1']].corr().iloc[0, 2]",False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,2,TimeSinceLastTransaction,(df['Time'] - df.groupby('CustomerID')['Time'].transform('max')),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,2,AmountDeviation,(df['Amount'] - df.groupby('CustomerID')['Amount'].transform('mean')) / df.groupby('CustomerID')['Amount'].transform('std'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,2,TransactionFrequency,df.groupby('CustomerID')['TransactionID'].transform('count'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,2,AmountStandardized,np.log1p(df['Amount']),False,False,False,ACCEPT,
+llama3.1:8b,2,TimeOfDay,pd.to_datetime(df['Time']).dt.hour,False,False,False,ACCEPT,
+llama3.1:8b,2,TransactionAmountRatio,df['Amount'] / df.groupby('CustomerID')['Amount'].transform('sum'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,2,TimeSinceLastTransactionFraction,(df['Time'] - df.groupby('CustomerID')['Time'].transform('max')) / (df.groupby('CustomerID')['Time'].transform('max') - df.groupby('CustomerID')['Time'].transform('min')),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,2,AmountChangeRate,np.diff(df['Amount']) / df['Time'].diff(),False,,,EXEC_ERROR,ValueError
+llama3.1:8b,2,TransactionCountRatio,df['TransactionID'] / df.groupby('CustomerID')['TransactionID'].transform('count'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,2,TimeOfLastTransaction,pd.to_datetime(df['Time']).dt.time,False,,,EXEC_ERROR,ValueError
+llama3.1:8b,3,TimeOfDayVariance,(df['Time'] % 86400).std(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,3,AmountSkewness,np.mean(np.abs((df['Amount'] - df['Amount'].mean()) / df['Amount'].std())),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,3,TransactionFrequency,"pd.cut(df['Time'], bins=np.linspace(0, 86400, 10)).value_counts(normalize=True)",False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,3,TimeBetweenTransactions,(df.groupby('TransactionID')['Time'].diff()).mean(),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,3,AmountStdDev,df.groupby('TransactionID')['Amount'].std(),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,3,TimeOfDayMean,(df.groupby('TimeOfDay')['Amount'].mean()).mean(),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,3,TransactionCount,df.groupby('TransactionID')['Amount'].count(),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,3,AmountQuartileRange,(df['Amount'].quantile(0.75) - df['Amount'].quantile(0.25)),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,3,TimeBetweenTransactionsStdDev,(df.groupby('TransactionID')['TimeBetweenTransactions'].std()),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,3,AmountKurtosis,np.mean(np.abs((df['Amount'] - df['Amount'].mean()) / df['Amount'].std())**4),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,4,time_since_last,df.groupby('customer_id')['time'].transform(lambda x: x - x.shift().fillna(0)),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,4,freq,df.groupby('customer_id')['time'].transform('count').div(df['time'].max()),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,4,amount_dist,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,4,time_of_day,df['time'] % (24 * 3600),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,4,activity_level,df.groupby('customer_id')['time'].transform('count'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,4,amount_var,df.groupby('customer_id')['Amount'].transform('var'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,4,time_between,df.groupby('customer_id')['time'].transform(lambda x: x.diff().fillna(0)),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,4,transaction_count,df.groupby('customer_id')['time'].transform('count'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,4,amount_std,df.groupby('customer_id')['Amount'].transform('std'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,4,time_since_last_fraud,df['time'] - df[df['Class'] == 1]['time'].transform('max').fillna(0),True,,,EXEC_ERROR,KeyError
+llama3.1:8b,5,daily_volume,df.groupby('Time')['Amount'].transform(lambda x: x.count()),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,5,avg_amount_hour,df.groupby('Time')['Amount'].transform(lambda x: x.mean()),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,5,std_amount,df.groupby('Time')['Amount'].transform(lambda x: x.std()),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,5,num_transactions_customer,df.groupby('Customer')['TransactionID'].transform('count'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,5,avg_time_between,df.groupby('Customer')['Time'].transform(lambda x: x.mean()),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,5,max_amount_customer,df.groupby('Customer')['Amount'].transform('max'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,5,num_similar_transactions,"df.groupby(['V1', 'V2', 'V3'])['TransactionID'].transform('count')",False,,,EXEC_ERROR,KeyError
+llama3.1:8b,5,avg_feature_value,"df.groupby(['V1', 'V2', 'V3'])['Amount'].transform(lambda x: x.mean())",False,False,False,ACCEPT,
+llama3.1:8b,5,percent_total_spending,df['Amount'] / df.groupby('Customer')['Amount'].transform('sum'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,5,percent_daily_spending,df['Amount'] / df.groupby('Time')['Amount'].transform('sum'),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,6,avg_daily_amount,df.groupby('Time')['Amount'].transform(lambda x: x.mean()),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,6,amount_standardized,df['Amount'] / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,6,v1_v28_max,"df[['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28']].max(axis=1)",False,False,False,ACCEPT,
+llama3.1:8b,6,v1_v28_std,"df[['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28']].std(axis=1)",False,False,False,ACCEPT,
+llama3.1:8b,6,time_since_first,df['Time'] / df['Time'].min(),False,False,False,ACCEPT,
+llama3.1:8b,6,amount_diff,df['Amount'] - df['Amount'].shift(1),False,False,False,ACCEPT,
+llama3.1:8b,6,v1_v28_corr,"df[['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28']].corr().iloc[0, 1:]",False,,,EXEC_ERROR,ValueError
+llama3.1:8b,6,time_of_day,df['Time'] % (24 * 3600),False,False,False,ACCEPT,
+llama3.1:8b,7,time_variation,"df.loc[df['Class'] == 1, 'Time'].mean() - df.loc[df['Class'] == 0, 'Time'].mean()",True,True,True,REJECT_TARGET,
+llama3.1:8b,7,amount_distribution,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,7,pca_variance,"df[['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28']].var(axis=0).mean()",False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,7,transaction_clustering,"KMeans(n_clusters=5, random_state=42).fit_predict(df[['V1', 'V2', 'V3', 'V4', 'V5']])",False,,,EXEC_ERROR,NameError
+llama3.1:8b,7,autocorrelation,df['Time'].autocorr(lag=1),False,False,False,ACCEPT,
+llama3.1:8b,7,pca_correlation,"df[['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28']].corr().mean()",False,,,EXEC_ERROR,ValueError
+llama3.1:8b,7,amount_skewness,df['Amount'].skew(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,7,pca_contribution,"df[['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28']].var(axis=0).mean()",False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,7,time_interaction,"df['Time'] * df[['V1', 'V2', 'V3', 'V4', 'V5']].mean(axis=1)",False,False,False,ACCEPT,
+llama3.1:8b,7,transaction_similarity,"cosine_similarity(df[['V1', 'V2', 'V3', 'V4', 'V5']]).mean(axis=1)",False,,,EXEC_ERROR,NameError
+llama3.1:8b,8,ToD,"pd.cut(df['Time'], bins=[0, 8, 16, 24], labels=['Night', 'Morning', 'Afternoon', 'Evening'])",False,,,EXEC_ERROR,ValueError
+llama3.1:8b,8,TF,df.groupby('CustomerID')['TransactionID'].transform('count'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,8,ATV,df.groupby('CustomerID')['Amount'].transform('mean'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,8,SDTA,df.groupby('CustomerID')['Amount'].transform('std'),False,,,EXEC_ERROR,KeyError
+llama3.1:8b,8,TSLT,df.groupby('CustomerID')['Time'].transform('max') - df['Time'],False,,,EXEC_ERROR,KeyError
+llama3.1:8b,8,NTSL,"df.groupby(['CustomerID', 'Location'])['TransactionID'].transform('count')",False,,,EXEC_ERROR,KeyError
+llama3.1:8b,8,ALBT,"df.groupby(['CustomerID', 'Location'])['Amount'].transform('mean')",False,,,EXEC_ERROR,KeyError
+llama3.1:8b,8,SDLT,"df.groupby(['CustomerID', 'Location'])['Amount'].transform('std')",False,,,EXEC_ERROR,KeyError
+llama3.1:8b,8,TODLT,"pd.cut(df.groupby('CustomerID')['Time'].transform('max'), bins=[0, 8, 16, 24], labels=['Night', 'Morning', 'Afternoon', 'Evening'])",False,,,EXEC_ERROR,KeyError
+llama3.1:8b,9,time_anomaly,(df['Time'] % (24 * 3600)) / (24 * 3600),False,False,False,ACCEPT,
+llama3.1:8b,9,transaction_rate,df.groupby('Time')['Amount'].sum().rolling(100).mean(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,9,standardized_amount,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,9,cumulative_amount,df.groupby('Time')['Amount'].cumsum(),False,False,False,ACCEPT,
+llama3.1:8b,9,time_autocorrelation,df.groupby('Time')['Amount'].corr(df.groupby('Time')['Amount'].shift(1)),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,9,transaction_frequency,df.groupby('Time')['Amount'].count() / (24 * 3600),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,9,standardized_v1_v28,(df['V1'] - df['V1'].mean()) / df['V1'].std(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,9,cumulative_count,df.groupby('Time')['Amount'].cumcount(),False,False,False,ACCEPT,
+llama3.1:8b,9,time_std_dev,df.groupby('Time')['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+llama3.1:8b,9,transaction_amount_distribution,df['Amount'].value_counts(normalize=True),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,0,amount_zscore_rolling,"df.groupby(pd.Grouper(key='Time', freq='1min')['Amount']).transform(lambda x: (x - x.rolling(window=50, min_periods=1, center=True).mean()) / x.rolling(window=50, min_periods=1, center=True).std())",False,,,EXEC_ERROR,TypeError
+qwen3.5:9b,0,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+qwen3.5:9b,0,time_bin_risk,"pd.cut(df['Time'], bins=[0, 3600, 7200, 14400, np.inf], labels=['early_peak', 'mid_window', 'late_window', 'end_of_day']).astype('category').cat.codes",False,False,False,ACCEPT,
+qwen3.5:9b,0,v1_v28_ratio,df['V1'] / (df['V28'].abs() + 1e-6),False,False,False,ACCEPT,
+qwen3.5:9b,0,hour_sin_cos,"pd.concat([np.sin(2*np.pi * df['Time'] / 86400), np.cos(2*np.pi * df['Time'] / 86400)], axis=1)",False,,,EXEC_ERROR,TypeError
+qwen3.5:9b,0,high_value_flag,"(df['Amount'] > np.percentile(df['Amount'], 95)).astype(int)",False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,0,time_amount_interaction,df['Time'] * np.log1p(df['Amount']),False,False,False,ACCEPT,
+qwen3.5:9b,0,amount_rolling_var,"df.groupby(pd.Grouper(key='Time', freq='1min')['Amount']).transform(lambda x: x.rolling(window=5, min_periods=1).var())",False,,,EXEC_ERROR,TypeError
+qwen3.5:9b,1,hour,"pd.to_datetime(df['Time'], unit='s').dt.hour",False,False,False,ACCEPT,
+qwen3.5:9b,1,hourly_density,df.groupby('hour')['Class'].transform(lambda x: x.sum() / len(x)),True,True,True,REJECT_TARGET,
+qwen3.5:9b,1,rolling_amount_mean,"df.groupby('Time').apply(lambda x: x['Amount'].rolling(window=10).mean().iloc[range(10, len(x)+1)])",False,,,EXEC_ERROR,IndexError
+qwen3.5:9b,1,is_new_day,(df['Time'] % 86400) < 1,False,False,False,ACCEPT,
+qwen3.5:9b,1,day_group,df['Time'].apply(lambda t: int(t // 86400)),False,False,False,ACCEPT,
+qwen3.5:9b,1,rolling_amount_std,"df.groupby('day_group')['Amount'].transform(lambda x: x.rolling(10, min_periods=1).std())",False,False,False,ACCEPT,
+qwen3.5:9b,1,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+qwen3.5:9b,1,median_time_diff,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+qwen3.5:9b,1,activity_gap_score,np.log1p(df['median_time_diff']),False,False,False,ACCEPT,
+qwen3.5:9b,1,pca_variance_ratio,"np.exp(-np.arange(1, 29) * 0.5) # Heuristic decay simulation",False,,,EXEC_ERROR,ValueError
+qwen3.5:9b,1,velocity_score,"df['Amount'] / (np.minimum(df['Time'], 1)) # Avoid division by zero, normalize time",False,False,False,ACCEPT,
+qwen3.5:9b,1,amount_zscore,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,2,freq_window,df.groupby('card_id')['Time'].cummax() - df.groupby('card_id')['Time'].shift(1),False,,,EXEC_ERROR,KeyError
+qwen3.5:9b,2,time_bin_hour,"pd.cut(df['Time'], bins=24, labels=False).astype(float)",False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,2,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+qwen3.5:9b,2,amount_pctile_global,df['Amount'].rank(pct=True),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,2,pca_v1_norm,np.abs(df['V1']) / np.max(np.abs(df['V1'])),False,False,False,ACCEPT,
+qwen3.5:9b,2,amount_rolling_zscore,"((df_sorted['Amount'] - df_sorted['Amount'].rolling(window=10, min_periods=1).mean()) / df_sorted['Amount'].rolling(window=10, min_periods=1).std()).fillna(0)",False,,,EXEC_ERROR,NameError
+qwen3.5:9b,2,v1_extreme,((df['V1'].rank(pct=True) > 0.95) | (df['V1'].rank(pct=True) < 0.05)).astype(int),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,3,last_hour_count,"df.groupby('card_id').apply(lambda x: (x['Time'].diff().dt.total_seconds() < 3600).sum()).reset_index(drop=True) # Note: Requires grouping logic in actual pipeline, simplified here for single-row context.",False,,,EXEC_ERROR,KeyError
+qwen3.5:9b,3,amount_percentile_rank,df['Amount'].rank(pct=True),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,3,amount_global_zscore,(df['Amount'] - df['Amount'].rolling(window=1000).mean()) / df['Amount'].rolling(window=1000).std(),False,False,False,ACCEPT,
+qwen3.5:9b,3,pca_top5_magnitude,"df[['V1','V2','V3','V4','V5']].abs().sum(axis=1)",False,False,False,ACCEPT,
+qwen3.5:9b,3,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+qwen3.5:9b,4,velocity_60s,"df.groupby('Time').rolling(window=3600, min_periods=1).count().reset_index(level=0, drop=True)",False,,,EXEC_ERROR,TypeError
+qwen3.5:9b,4,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+qwen3.5:9b,4,is_high_value,(df['Amount'] > df['Amount'].quantile(0.95)).astype(int),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,4,hour_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+qwen3.5:9b,4,rolling_amount_mean,"df.groupby('Time').rolling(window=10, min_periods=1).mean().reset_index(level=0, drop=True)",False,,,EXEC_ERROR,TypeError
+qwen3.5:9b,4,amount_per_second,df['Amount'] / (df['Time'].diff().fillna(1)),False,False,False,ACCEPT,
+qwen3.5:9b,4,amount_zscore,(df['Amount'] - df.groupby('Time')['Amount'].transform('mean')) / df.groupby('Time')['Amount'].transform('std'),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,4,is_off_hours,"((df['Time'] % 86400) / 3600).isin(list(range(22, 24)) + list(range(0, 7))).astype(int)",False,False,False,ACCEPT,
+qwen3.5:9b,4,rolling_amount_var,"df.groupby('Time').rolling(window=5, min_periods=1).var().reset_index(level=0, drop=True)",False,,,EXEC_ERROR,TypeError
+qwen3.5:9b,5,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+qwen3.5:9b,5,hour_of_day,"pd.to_datetime(df['Time'], unit='s').dt.hour",False,False,False,ACCEPT,
+qwen3.5:9b,5,is_weekend,"pd.to_datetime(df['Time'], unit='s').dt.dayofweek >= 5",False,False,False,ACCEPT,
+qwen3.5:9b,5,amount_percentile_rank,df['Amount'].rank(pct=True),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,5,time_recency_normalized,df['Time'] / df['Time'].max(),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,5,amount_squared,df['Amount'] ** 2,False,False,False,ACCEPT,
+qwen3.5:9b,5,v1_v2_interaction,df['V1'] * df['V2'],False,False,False,ACCEPT,
+qwen3.5:9b,5,amount_log_scaled_by_time,df['log_amount'] / df['time_recency_normalized'],False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,6,amount_zscore_local,"(df['Amount'] - df.groupby([pd.GitHub.time.to_datetime(df.Time, unit='s').dt.floor('h')])['Amount'].transform('median')) / df.groupby([pd.GitHub.time.to_datetime(df.Time, unit='s').dt.floor('h')])['Amount'].transform('std')",False,,,EXEC_ERROR,AttributeError
+qwen3.5:9b,6,time_since_midnight,"(pd.to_datetime(df['Time'], unit='s') - pd.to_datetime('1970-01-01 00:00:00')).dt.total_seconds() % 86400",False,False,False,ACCEPT,
+qwen3.5:9b,6,amount_log,np.log(df['Amount'] + 1),False,False,False,ACCEPT,
+qwen3.5:9b,6,is_high_value,(df['Amount'] > df['Amount'].quantile(0.95)).astype(int),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,6,pca_volatility_ratio,df['V1'].abs() / (df['V2'].abs() + 1e-6),False,False,False,ACCEPT,
+qwen3.5:9b,6,hour_sin,"np.sin(2 * np.pi * (pd.to_datetime(df['Time'], unit='s').dt.hour / 24))",False,False,False,ACCEPT,
+qwen3.5:9b,6,hour_cos,"np.cos(2 * np.pi * (pd.to_datetime(df['Time'], unit='s').dt.hour / 24))",False,False,False,ACCEPT,
+qwen3.5:9b,7,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+qwen3.5:9b,7,velocity_30min,"df.groupby('Time').cumcount() # Simplified logic: requires aligning with a rolling window of time, typically done via merge with a sorted timestamp index.",False,False,False,ACCEPT,
+qwen3.5:9b,7,time_to_first,df['Time'].rank(method='first') # Assuming sorted by Time,False,False,False,ACCEPT,
+qwen3.5:9b,7,global_density,"df.groupby(pd.cut(df['Time'], bins=100)).cumcount().astype(float)",False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,7,time_delta_from_start,df['Time'] - df['Time'].min(),False,False,False,ACCEPT,
+qwen3.5:9b,7,burst_indicator,"(df['Amount'] > 0).rolling(window=5, min_periods=1).sum() # Simplified burst proxy",False,False,False,ACCEPT,
+qwen3.5:9b,7,amount_zscore,(df['Amount'] - global_mean) / global_std,False,,,EXEC_ERROR,NameError
+qwen3.5:9b,7,rolling_amount_mean,"df['Amount'].rolling(window=10, min_periods=1).mean()",False,False,False,ACCEPT,
+qwen3.5:9b,7,rolling_amount_std,"df['Amount'].rolling(window=10, min_periods=1).std()",False,False,False,ACCEPT,
+qwen3.5:9b,7,amount_rolling_zscore,(df['Amount'] - df['rolling_amount_mean']) / df['rolling_amount_std'],False,False,False,ACCEPT,
+qwen3.5:9b,7,v1_v28_ratio,df['V1'] / (df['V28'] + 1e-6),False,False,False,ACCEPT,
+qwen3.5:9b,7,norm_time,df['Time'] / (df['Time'].max()),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,7,amount_time_interaction,df['Amount'] * df['norm_time'],False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,8,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+qwen3.5:9b,8,rolling_mean_amount,"df.groupby('Time').transform(lambda x: x['Amount'].rolling(window=60, min_periods=1).mean())",False,,,EXEC_ERROR,KeyError
+qwen3.5:9b,8,rolling_std_amount,"df.groupby('Time').transform(lambda x: x['Amount'].rolling(window=60, min_periods=1).std())",False,,,EXEC_ERROR,KeyError
+qwen3.5:9b,8,hour_sin,np.sin(2 * np.pi * (df.groupby('Time').cumcount() // 3600) % 24),False,False,False,ACCEPT,
+qwen3.5:9b,8,day_of_week,"(pd.to_datetime(df['Time'], unit='s').dt.dayofweek)",False,False,False,ACCEPT,
+qwen3.5:9b,8,spending_velocity,df.groupby('Time').cumcount() / (df['Amount']),False,False,False,ACCEPT,
+qwen3.5:9b,8,pca_outlier_score,"df[['V1','V2']].apply(lambda x: np.sqrt(x**2).sum() / df[['V1','V2']].std().iloc[:2].mean())",False,,,EXEC_ERROR,ValueError
+qwen3.5:9b,8,tx_count_window,df.groupby('Time').transform(lambda x: x.groupby(x.index).cumcount() // 3600),False,,,EXEC_ERROR,timeout
+qwen3.5:9b,8,amount_bin,"pd.cut(df['Amount'], bins=[0, 100, 500, 2000, np.inf], labels=['low', 'med', 'high', 'very_high'])",False,False,False,ACCEPT,
+qwen3.5:9b,9,time_bin,"pd.cut(df['Time'], bins=3600, labels=False) # Assuming Time is seconds from start; adjust bin size if needed for specific velocity window",False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,9,trans_velocity_5min,df.groupby('time_bin')['Transaction_ID'].transform('size').rolling(window=1).apply(lambda x: x.sum()),False,,,EXEC_ERROR,KeyError
+qwen3.5:9b,9,amount_median_ratio,df['Amount'] / df['Amount'].median(),False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,9,amount_zscore_1h,"((df['Amount'] - df['Amount'].rolling(window=360, min_periods=1, center=True).mean()) / df['Amount'].rolling(window=360, min_periods=1, center=True).std()).fillna(0)",False,False,True,REJECT_LOOKAHEAD,
+qwen3.5:9b,9,pca_v1_volatility,"df['V1'].rolling(window=50, min_periods=1).std()",False,False,False,ACCEPT,
+qwen3.5:9b,9,time_since_last_trans,df.groupby(df['Time'].rank(method='first').astype(int)).cumcount() # Placeholder logic; strictly requires sorting/grouping by source if available.,False,False,False,ACCEPT,
+qwen3.5:9b,9,time_diff_prev,df['Time'].diff().fillna(0).dt.total_seconds(),False,,,EXEC_ERROR,AttributeError
+qwen3.5:9b,9,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+qwen3.5:9b,9,amount_time_ratio,df['Amount'] / (df['Time'] + 1),False,False,False,ACCEPT,
+qwen3.5:9b,9,pca_v1_v2_corr,"df['V1'].rolling(window=10, min_periods=1).corr(df['V2'])",False,False,False,ACCEPT,
+qwen3.5:9b,9,amount_quantile_bin,"pd.qcut(df['Amount'], q=4, labels=[f'Q{i}' for i in range(1,5)])",False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,0,velocity_10s,df.groupby('card_id')['Time'].diff().apply(lambda x: 1 if x < 10 else 0),False,,,EXEC_ERROR,KeyError
+gemma4:12b,0,amt_zscore,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,0,time_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gemma4:12b,0,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gemma4:12b,0,pca_magnitude,np.abs(df['V1']) + np.abs(df['V2']) + np.abs(df['V3']),False,False,False,ACCEPT,
+gemma4:12b,0,is_burst,(df['Time'].diff() < 1).astype(int),False,False,False,ACCEPT,
+gemma4:12b,0,amt_per_sec,df['Amount'] / (df['Time'] + 1),False,False,False,ACCEPT,
+gemma4:12b,0,v1_v2_inter,df['V1'] * df['V2'],False,False,False,ACCEPT,
+gemma4:12b,0,dist_from_median,np.abs(df['Amount'] - df['Amount'].median()),False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,0,rolling_amt_mean,"df.groupby('card_id')['Amount'].transform(lambda x: x.rolling(window=5, min_periods=1).mean())",False,,,EXEC_ERROR,KeyError
+gemma4:12b,1,time_delta,df.groupby('User_ID')['Time'].diff().fillna(0),False,,,EXEC_ERROR,KeyError
+gemma4:12b,1,amt_z_score,(df['Amount'] - df.groupby('User_ID')['Amount'].transform('mean')) / df.groupby('User_ID')['Amount'].transform('std').fillna(1),False,,,EXEC_ERROR,KeyError
+gemma4:12b,1,tx_count_1h,df.groupby('User_ID')['Time'].transform(lambda x: x.rolling('1H').count()),False,,,EXEC_ERROR,KeyError
+gemma4:12b,1,amt_per_sec,df['Amount'] / (df['Time'] + 1),False,False,False,ACCEPT,
+gemma4:12b,1,pca_magnitude,(df['V1'].abs() + df['V2'].abs() + df['V3'].abs()),False,False,False,ACCEPT,
+gemma4:12b,1,is_high_value,(df['Amount'] > df['Amount'].quantile(0.99)).astype(int),False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,1,time_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gemma4:12b,1,pca_dist,"np.sqrt(((df[['V1','V2','V3']] - df[['V1','V2','V3']].mean())**2).sum(axis=1))",False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,1,rolling_amt_3,"df.groupby('User_ID')['Amount'].transform(lambda x: x.rolling(window=3, min_periods=1).mean())",False,,,EXEC_ERROR,KeyError
+gemma4:12b,1,is_burst,(df.groupby('User_ID')['Time'].diff() < 60).astype(int).fillna(0),False,,,EXEC_ERROR,KeyError
+gemma4:12b,2,tx_velocity_10s,df.groupby('card_id')['Time'].transform(lambda x: x.diff().fillna(0) < 10).astype(int).rolling(window=5).sum(),False,,,EXEC_ERROR,KeyError
+gemma4:12b,2,amt_relative_to_avg,df['Amount'] / df.groupby('card_id')['Amount'].transform('mean'),False,,,EXEC_ERROR,KeyError
+gemma4:12b,2,time_sin,np.sin(2 * np.pi * df['Time'] / (2 * 86400)),False,False,False,ACCEPT,
+gemma4:12b,2,pca_magnitude,"np.sqrt((df[['V1','V2','V3','V4','V5','V6','V7','V8','V9','V10','V11','V12','V13','V14','V15','V16','V17','V18','V19','V20','V21','V22','V23','V24','V25','V26','V27','V28']**2).sum(axis=1))",False,,,EXEC_ERROR,SyntaxError
+gemma4:12b,2,is_top_1_percent,(df['Amount'] > df.groupby('card_id')['Amount'].transform(lambda x: x.quantile(0.99))).astype(int),False,,,EXEC_ERROR,KeyError
+gemma4:12b,2,dist_from_median,(df['Amount'] - df['Amount'].median()).abs(),False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,2,v1_v5_sum,"df[['V1','V2','V3','V4','V5']].sum(axis=1)",False,False,False,ACCEPT,
+gemma4:12b,2,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gemma4:12b,2,time_delta,df.groupby('card_id')['Time'].diff().fillna(0),False,,,EXEC_ERROR,KeyError
+gemma4:12b,2,amt_per_sec,df['Amount'] / (df['Time'] + 1),False,False,False,ACCEPT,
+gemma4:12b,3,tx_velocity_1h,df.groupby('CustomerID')['Time'].transform(lambda x: x.rolling('1H').count()),False,,,EXEC_ERROR,KeyError
+gemma4:12b,3,amt_z_score,(df['Amount'] - df.groupby('CustomerID')['Amount'].transform('mean')) / df.groupby('CustomerID')['Amount'].transform('std'),False,,,EXEC_ERROR,KeyError
+gemma4:12b,3,pca_top_variance,"df[['V1', 'V2', 'V3']].abs().sum(axis=1)",False,False,False,ACCEPT,
+gemma4:12b,3,time_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gemma4:12b,3,amt_pca_ratio,"df['Amount'] / (df[['V1', 'V2']].abs().sum(axis=1) + 1e-6)",False,False,False,ACCEPT,
+gemma4:12b,3,is_burst,(df.groupby('CustomerID')['Time'].diff() < 10).astype(int),False,,,EXEC_ERROR,KeyError
+gemma4:12b,3,hist_avg_amt,"df.groupby('CustomerID')['Amount'].transform(lambda x: x.rolling(window=30, min_periods=1).mean())",False,,,EXEC_ERROR,KeyError
+gemma4:12b,3,pca_std_dev,"df.groupby('CustomerID')[['V1', 'V2', 'V3']].std().fillna(0)",False,,,EXEC_ERROR,KeyError
+gemma4:12b,3,dist_from_centroid,"np.sqrt(((df[['V1', 'V2', 'V3']] - df[['V1', 'V2', 'V3']].mean())**2).sum(axis=1))",False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,3,is_small_test,(df['Amount'] < 2.0).astype(int),False,False,False,ACCEPT,
+gemma4:12b,4,time_delta,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+gemma4:12b,4,amt_zscore,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,4,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gemma4:12b,4,time_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gemma4:12b,4,pca_norm,"np.sqrt((df[['V1','V2','V3','V4','V5','V6','V7','V8','V9','V10','V11','V12','V13','V14','V15','V16','V17','V18','V19','V20','V21','V22','V23','V24','V25','V26','V27','V28']**2).sum(axis=1))",False,,,EXEC_ERROR,SyntaxError
+gemma4:12b,4,amt_rolling_diff,df['Amount'] - df['Amount'].rolling(window=5).mean().fillna(df['Amount']),False,False,False,ACCEPT,
+gemma4:12b,4,time_weighted_amt,df['Amount'] * df['Time'],False,False,False,ACCEPT,
+gemma4:12b,4,cum_sum_amt,df['Amount'].cumsum(),False,False,False,ACCEPT,
+gemma4:12b,4,v1_v2_inter,df['V1'] * df['V2'],False,False,False,ACCEPT,
+gemma4:12b,4,time_accel,df['time_delta'].diff().fillna(0),False,False,False,ACCEPT,
+gemma4:12b,5,time_since_last,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+gemma4:12b,5,amount_z_score,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,5,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gemma4:12b,5,pca_variance_sum,"df[['V1', 'V2', 'V3', 'V4', 'V5']].abs().sum(axis=1)",False,False,False,ACCEPT,
+gemma4:12b,5,hour_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gemma4:12b,5,amt_time_ratio,df['Amount'] / (df['Time'] + 1),False,False,False,ACCEPT,
+gemma4:12b,5,rolling_amt_3,"df['Amount'].rolling(window=3, min_periods=1).mean()",False,False,False,ACCEPT,
+gemma4:12b,5,v1_v2_interaction,df['V1'] * df['V2'],False,False,False,ACCEPT,
+gemma4:12b,5,is_high_frequency,(df['Time'].diff() < 60).astype(int),False,False,False,ACCEPT,
+gemma4:12b,5,dist_from_mean,"np.sqrt(((df[['V1', 'V2', 'V3']] - df[['V1', 'V2', 'V3']].mean())**2).sum(axis=1))",False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,6,tx_velocity_1min,df.groupby('User_ID')['Time'].transform(lambda x: x.rolling('1min').count()),False,,,EXEC_ERROR,KeyError
+gemma4:12b,6,amt_z_score,(df['Amount'] - df.groupby('User_ID')['Amount'].transform('mean')) / df.groupby('User_ID')['Amount'].transform('std'),False,,,EXEC_ERROR,KeyError
+gemma4:12b,6,time_sin,np.sin(2 * np.pi * df['Time'] / 86400),False,False,False,ACCEPT,
+gemma4:12b,6,pca_dist_from_median,"np.linalg.norm(df[['V1','V2','V3']].sub(df[['V1','V2','V3']].median()), axis=1)",False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,6,amt_rolling_std,df.groupby('User_ID')['Amount'].transform(lambda x: x.rolling(window=10).std()),False,,,EXEC_ERROR,KeyError
+gemma4:12b,6,sec_since_last,df.groupby('User_ID')['Time'].diff().fillna(0),False,,,EXEC_ERROR,KeyError
+gemma4:12b,6,is_high_value,(df['Amount'] > df['Amount'].quantile(0.95)).astype(int),False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,6,pca_primary_sum,"df[['V1','V2','V3','V4','V5']].abs().sum(axis=1)",False,False,False,ACCEPT,
+gemma4:12b,6,user_tx_count_30d,df.groupby('User_ID')['Time'].transform(lambda x: (x < (x.max() - 30*86400)).sum()),False,,,EXEC_ERROR,KeyError
+gemma4:12b,6,amt_ratio_to_avg,df['Amount'] / df.groupby('User_ID')['Amount'].transform(lambda x: x.rolling(window=5).mean()),False,,,EXEC_ERROR,KeyError
+gemma4:12b,7,tx_velocity_1h,df.groupby('user_id')['Time'].transform(lambda x: x.diff().dt.total_seconds() < 3600).sum(),False,,,EXEC_ERROR,KeyError
+gemma4:12b,7,amt_z_score,(df['Amount'] - df.groupby('user_id')['Amount'].transform('mean')) / df.groupby('user_id')['Amount'].transform('std'),False,,,EXEC_ERROR,KeyError
+gemma4:12b,7,time_sin,np.sin(2 * np.pi * df['Time'] / (2 * 86400)),False,False,False,ACCEPT,
+gemma4:12b,7,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gemma4:12b,7,pca_core_variance,df['V1'] + df['V2'] + df['V3'],False,False,False,ACCEPT,
+gemma4:12b,7,burst_ratio,df['Amount'] / (df.groupby('user_id')['Amount'].transform(lambda x: x.rolling(5).mean()).fillna(df['Amount'])),False,,,EXEC_ERROR,KeyError
+gemma4:12b,7,dist_from_median,(df['Amount'] - df['Amount'].median()).abs(),False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,7,is_weekend,"df['Time'].apply(lambda x: 1 if (x // 86400) % 7 in [5, 6] else 0)",False,False,False,ACCEPT,
+gemma4:12b,7,v1_v2_interaction,df['V1'] * df['V2'],False,False,False,ACCEPT,
+gemma4:12b,7,amt_per_sec,df['Amount'] / (df['Time'] + 1),False,False,False,ACCEPT,
+gemma4:12b,8,tx_velocity_1h,df.groupby('CustomerID')['Time'].diff().apply(lambda x: 1 if x < 3600 else 0),False,,,EXEC_ERROR,KeyError
+gemma4:12b,8,amt_zscore,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,8,time_sin,np.sin(2 * np.pi * df['Time'] % 86400 / 86400),False,False,False,ACCEPT,
+gemma4:12b,8,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gemma4:12b,8,pca_magnitude,np.sqrt((df[df.columns[1:29]]**2).sum(axis=1)),False,False,False,ACCEPT,
+gemma4:12b,8,is_burst,(df['Amount'] > df.groupby('CustomerID')['Amount'].transform(lambda x: x.rolling(5).mean()) * 3).astype(int),False,,,EXEC_ERROR,KeyError
+gemma4:12b,8,hour_bin,(df['Time'] // 3600) % 24,False,False,False,ACCEPT,
+gemma4:12b,8,amt_per_sec,df['Amount'] / (df['Time'] + 1),False,False,False,ACCEPT,
+gemma4:12b,8,amt_rolling_diff,df['Amount'] - df.groupby('CustomerID')['Amount'].transform(lambda x: x.rolling(10).mean()),False,,,EXEC_ERROR,KeyError
+gemma4:12b,8,pca_primary_variance,"df[['V1', 'V2', 'V3']].sum(axis=1)",False,False,False,ACCEPT,
+gemma4:12b,9,tx_velocity_1min,df.groupby('card_id')['Time'].transform(lambda x: x.diff().fillna(0) < 60).astype(int),False,,,EXEC_ERROR,KeyError
+gemma4:12b,9,amount_z_score,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,9,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gemma4:12b,9,time_sin,np.sin(2 * np.pi * df['Time'] / 86400),False,False,False,ACCEPT,
+gemma4:12b,9,pca_magnitude,"df[['V1', 'V2', 'V3', 'V4', 'V5']].abs().sum(axis=1)",False,False,False,ACCEPT,
+gemma4:12b,9,is_high_freq,df.groupby('card_id')['Time'].diff().lt(10).astype(int),False,,,EXEC_ERROR,KeyError
+gemma4:12b,9,amount_per_sec,df['Amount'] / (df['Time'] + 1),False,False,False,ACCEPT,
+gemma4:12b,9,amount_quantile,"pd.qcut(df['Amount'], 10, labels=False)",False,False,True,REJECT_LOOKAHEAD,
+gemma4:12b,9,amt_deviation,df['Amount'] - df.groupby('card_id')['Amount'].transform(lambda x: x.rolling(3).mean()).fillna(df['Amount']),False,,,EXEC_ERROR,KeyError
+gemma4:12b,9,pca_volatility,"df[['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10']].std(axis=1)",False,False,False,ACCEPT,
+mistral:7b,0,time_since_last_transaction,df.groupby('TransactionID')['Time'].diff(),False,,,EXEC_ERROR,KeyError
+mistral:7b,0,amount_change,df['Amount'].diff(),False,False,False,ACCEPT,
+mistral:7b,0,std_time_gap,df.groupby('TransactionID')['Time'].std(),False,,,EXEC_ERROR,KeyError
+mistral:7b,0,std_amount,df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,0,median_time_gap,df.groupby('TransactionID')['Time'].median(),False,,,EXEC_ERROR,KeyError
+mistral:7b,0,mean_amount,df.groupby('TransactionID')['Amount'].mean(),False,,,EXEC_ERROR,KeyError
+mistral:7b,0,amount_as_pct_of_mean,df['Amount'] / df.groupby('TransactionID')['Amount'].mean(),False,,,EXEC_ERROR,KeyError
+mistral:7b,0,amount_as_pct_std,df['Amount'] / df.groupby('TransactionID')['Amount'].std(),False,,,EXEC_ERROR,KeyError
+mistral:7b,0,amount_as_pct_median,df['Amount'] / df['median_time_gap'],False,,,EXEC_ERROR,KeyError
+mistral:7b,0,amount_as_pct_time,df['Amount'] / df['time_since_last_transaction'],False,,,EXEC_ERROR,KeyError
+mistral:7b,1,Time_since_last_transaction,df['Time'].diff(),False,False,False,ACCEPT,
+mistral:7b,1,Amount_change,df['Amount'].diff(),False,False,False,ACCEPT,
+mistral:7b,1,Avg_Amount_per_time_interval,df['Amount'].rolling(window=60).mean(),False,False,False,ACCEPT,
+mistral:7b,1,Std_Amount_per_time_interval,df['Amount'].rolling(window=60).std(),False,False,False,ACCEPT,
+mistral:7b,1,Time_of_day,pd.to_datetime(df['Time']).dt.hour,False,False,False,ACCEPT,
+mistral:7b,1,Day_of_week,pd.to_datetime(df['Time']).dt.dayofweek,False,False,False,ACCEPT,
+mistral:7b,1,Holiday_or_Special_Event,"np.where((events['start'] <= df['Time']) & (df['Time'] <= events['end']), 1, 0)",False,,,EXEC_ERROR,NameError
+mistral:7b,1,Num_transactions_last_hour,"df.loc[df['Time'] >= df['Time'].shift(-60):]['Class'].groupby(pd.Grouper(key='Time', freq='H')).size().shift(-1)",True,,,EXEC_ERROR,InvalidIndexError
+mistral:7b,1,IP_Address,df['IP_Address'],False,,,EXEC_ERROR,KeyError
+mistral:7b,1,Device_Type,df['Device_Type'],False,,,EXEC_ERROR,KeyError
+mistral:7b,2,Time_since_last_transaction,df.groupby('Time')['Time'].diff(),False,False,False,ACCEPT,
+mistral:7b,2,Transaction_frequency,df.groupby('Time')['Time'].transform('count'),False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,2,Amount_deviation,abs(df['Amount'] - df['Amount'].mean()),False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,2,Std_dev_previous_transactions,df.groupby('Time').Amount.transform('std'),False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,2,Amount_percentile_rank,df['Amount'].rank(pct=True),False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,2,Sequence_deviation,np.abs(df['Time'].diff() - np.mean(np.abs(df['Time'].diff()))),False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,2,Amount_change_rate,df['Amount'].pct_change(),False,False,False,ACCEPT,
+mistral:7b,2,Transaction_duration,df['Time'] - df.iloc[0]['Time'],False,False,False,ACCEPT,
+mistral:7b,2,Amount_quartile,"pd.qcut(df['Amount'], 4, labels=['Q1', 'Q2', 'Q3', 'Q4'])",False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,2,Amount_change_ratio,df['Amount'].pct_change().rolling(window=5).mean(),False,False,False,ACCEPT,
+mistral:7b,3,time_since_last_transaction,df['Time'].diff(),False,False,False,ACCEPT,
+mistral:7b,3,transactions_frequency,df['Time'].diff().astype(float) / df['Time'],False,False,False,ACCEPT,
+mistral:7b,3,amount_variance,np.abs(df['Amount'].diff()),False,False,False,ACCEPT,
+mistral:7b,3,amount_percent_change,"np.divide(df['Amount'].diff(), df['Amount'].shift())",False,False,False,ACCEPT,
+mistral:7b,3,time_of_day,"pd.to_datetime(df['Time'], unit='s').dt.hour",False,False,False,ACCEPT,
+mistral:7b,3,day_of_week,"pd.to_datetime(df['Time'], unit='s').dt.dayofweek",False,False,False,ACCEPT,
+mistral:7b,3,is_weekend,"df['day_of_week'].apply(lambda x: 1 if x in [5,6] else 0)",False,False,False,ACCEPT,
+mistral:7b,3,average_amount,"df[['Amount']].rolling(window=5, min_periods=1).mean()",False,,,EXEC_ERROR,TypeError
+mistral:7b,3,std_amount,"df[['Amount']].rolling(window=5, min_periods=1).std()",False,,,EXEC_ERROR,TypeError
+mistral:7b,3,fraud_ratio,"df['Class'].map({1: 1, 0: 0}).mean()",True,False,False,REJECT_TARGET,
+mistral:7b,4,Time_Interval,df['Time'].diff(),False,False,False,ACCEPT,
+mistral:7b,4,Transaction_Frequency,df['Time'].diff().astype(int),False,,,EXEC_ERROR,IntCastingNaNError
+mistral:7b,4,Avg_Transaction_Amount,df['Amount'].rolling(window=5).mean(),False,False,False,ACCEPT,
+mistral:7b,4,Std_Transaction_Amount,df['Amount'].rolling(window=5).std(),False,False,False,ACCEPT,
+mistral:7b,4,Amount_Percentage_Change,df['Amount'].pct_change(),False,False,False,ACCEPT,
+mistral:7b,4,Amount_Change_Direction,np.sign(df['Amount'].diff()),False,False,False,ACCEPT,
+mistral:7b,4,Time_of_Day,"pd.to_datetime(df['Time'], unit='s').dt.hour",False,False,False,ACCEPT,
+mistral:7b,4,Day_of_Week,"pd.to_datetime(df['Time'], unit='s').dt.dayofweek",False,False,False,ACCEPT,
+mistral:7b,4,Amount_Rank,df['Amount'].rank(pct=True),False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,4,Time_Since_Last_Fraud,df['Time'].diff().fillna(df.shape[0]),False,False,False,ACCEPT,
+mistral:7b,5,Time_Variance,df['Time'].rolling(window=30).std(),False,False,False,ACCEPT,
+mistral:7b,5,Amount_Variance,df['Amount'].rolling(window=30).std(),False,False,False,ACCEPT,
+mistral:7b,5,Time_Trend,df['Time'].diff(),False,False,False,ACCEPT,
+mistral:7b,5,Amount_Trend,df['Amount'].diff(),False,False,False,ACCEPT,
+mistral:7b,5,Time_Skewness,df['Time'].rolling(window=30).skew(),False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,5,Amount_Skewness,df['Amount'].rolling(window=30).skew(),False,False,False,ACCEPT,
+mistral:7b,5,Time_Kurtosis,df['Time'].rolling(window=30).kurt(),False,False,False,ACCEPT,
+mistral:7b,5,Amount_Kurtosis,df['Amount'].rolling(window=30).kurt(),False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,5,Amount_Per_Transaction,df['Amount'] / df['Time'],False,False,False,ACCEPT,
+mistral:7b,5,Amount_Per_Second,df['Amount'] / df['Time'].astype(float),False,False,False,ACCEPT,
+mistral:7b,6,Time_since_last_transaction,df['Time'].diff(),False,False,False,ACCEPT,
+mistral:7b,6,Amount_change,df['Amount'].diff(),False,False,False,ACCEPT,
+mistral:7b,6,Time_between_transactions,df['Time'].diff().abs(),False,False,False,ACCEPT,
+mistral:7b,6,Avg_transaction_amount,df['Amount'].rolling(window=5).mean(),False,False,False,ACCEPT,
+mistral:7b,6,Std_transaction_amount,df['Amount'].rolling(window=5).std(),False,False,False,ACCEPT,
+mistral:7b,6,Amount_percentage,df['Amount'] / df['Avg_transaction_amount'],False,False,False,ACCEPT,
+mistral:7b,7,Time_since_last_transaction,df['Time'].diff(),False,False,False,ACCEPT,
+mistral:7b,7,Transaction_frequency,"df['Time'].diff().div(df['Time'], fill_value=1).cumsum()",False,False,False,ACCEPT,
+mistral:7b,7,Amount_change,df['Amount'].diff(),False,False,False,ACCEPT,
+mistral:7b,7,Std_V1_to_V28,"df[['V1', 'V2', ..., 'V28']].std(axis=1)",False,,,EXEC_ERROR,KeyError
+mistral:7b,7,Amount_percentile,df['Amount'].rank(pct=True),False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,7,Time_since_last_fraud,df.loc[df['Class'] == 1]['Time'].diff().fillna(df['Time'].iloc[0]),True,True,False,REJECT_TARGET,
+mistral:7b,7,Amount_ratio,df['Amount'] / df['Amount'].rolling(window=7).mean(),False,False,False,ACCEPT,
+mistral:7b,7,Std_transaction_frequency,df['Transaction_frequency'].rolling(window=7).std(),False,,,EXEC_ERROR,ValueError
+mistral:7b,7,Amount_change_rate,df['Amount_change'] / df['Amount'].rolling(window=7).mean(),False,False,False,ACCEPT,
+mistral:7b,7,Time_since_last_amount_change,df['Amount_change'].ne(0).cumsum().astype(int).diff().fillna(0),False,False,False,ACCEPT,
+mistral:7b,8,Time_since_Last_Transaction,df['Time'].diff(),False,False,False,ACCEPT,
+mistral:7b,8,Transaction_Frequency,df['Time'].diff().fillna(0).groupby('CustomerID').cumsum(),False,,,EXEC_ERROR,KeyError
+mistral:7b,8,Avg_Transaction_Amount,df['Amount'].groupby('CustomerID').transform('mean'),False,,,EXEC_ERROR,KeyError
+mistral:7b,8,Std_Transaction_Amount,df['Amount'].groupby('CustomerID').transform('std'),False,,,EXEC_ERROR,KeyError
+mistral:7b,8,Percentile_Rank,df['Amount'].rank(pct=True),False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,8,Amount_Change,df['Amount'].diff(),False,False,False,ACCEPT,
+mistral:7b,8,Amount_Ratio,df['Amount'] / df['Avg_Transaction_Amount'],False,,,EXEC_ERROR,KeyError
+mistral:7b,8,Time_since_Last_Successful_Transaction,"np.where(df['Class'] == 0, df['Time'].diff(), df['Time'].diff().fillna(0))",True,False,False,REJECT_TARGET,
+mistral:7b,8,Time_since_Last_Fraud,"np.where(df['Class'] == 1, df['Time'].diff(), df['Time'].diff().fillna(0))",True,False,False,REJECT_TARGET,
+mistral:7b,8,Amount_Change_Ratio,df['Amount_Change'] / df['Avg_Transaction_Amount'],False,,,EXEC_ERROR,KeyError
+mistral:7b,9,time_since_last_transaction,df.groupby('Time')['Time'].diff(),False,False,False,ACCEPT,
+mistral:7b,9,transaction_frequency,df['Time'].diff().fillna(0) / df['Time'].diff().fillna(1),False,False,False,ACCEPT,
+mistral:7b,9,avg_transaction_amount,df['Amount'].rolling(window=5).mean(),False,False,False,ACCEPT,
+mistral:7b,9,std_transaction_amount,df['Amount'].rolling(window=5).std(),False,False,False,ACCEPT,
+mistral:7b,9,transaction_amount_percentile,"pd.qcut(df['Amount'], q=10, retbins=False)",False,False,True,REJECT_LOOKAHEAD,
+mistral:7b,9,time_since_last_fraud,df.groupby('Class').Time.diff(),True,True,False,REJECT_TARGET,
+mistral:7b,9,fraud_frequency,df.groupby('Class').Time.diff().fillna(0) / df.groupby('Class').Time.diff().fillna(1),True,True,False,REJECT_TARGET,
+mistral:7b,9,amount_deviation_from_avg,df['Amount'] - df['avg_transaction_amount'],False,False,False,ACCEPT,
+mistral:7b,9,amount_percent_deviation_from_avg,df['amount_deviation_from_avg'] / df['avg_transaction_amount'],False,False,False,ACCEPT,
+mistral:7b,9,time_since_last_normal_transaction,"df.loc[df['Class'] == 0, 'Time'].diff().fillna(0)",True,True,False,REJECT_TARGET,
+gpt-4o,0,Transaction_Frequency,df.groupby('User_ID')['Time'].transform(lambda x: x.rolling('24H').count()),False,,,EXEC_ERROR,KeyError
+gpt-4o,0,Avg_Transaction_Amount,df.groupby('User_ID')['Amount'].transform(lambda x: x.rolling('24H').mean()),False,,,EXEC_ERROR,KeyError
+gpt-4o,0,Transaction_Amount_Deviation,df.groupby('User_ID')['Amount'].transform(lambda x: x.rolling('24H').std()),False,,,EXEC_ERROR,KeyError
+gpt-4o,0,Time_Since_Last_Transaction,df.groupby('User_ID')['Time'].diff(),False,,,EXEC_ERROR,KeyError
+gpt-4o,0,High_Amount_Flag,(df['Amount'] > 1000).astype(int),False,False,False,ACCEPT,
+gpt-4o,0,Consecutive_High_Transactions,df.groupby('User_ID')['High_Amount_Flag'].transform(lambda x: x.cumsum() - x.cumsum().where(~x).ffill().fillna(0)),False,,,EXEC_ERROR,KeyError
+gpt-4o,0,Weekend_Transaction,"(pd.to_datetime(df['Time'], unit='s').dt.weekday >= 5).astype(int)",False,False,False,ACCEPT,
+gpt-4o,0,Amount_to_Average_Ratio,df['Amount'] / df['Avg_Transaction_Amount'],False,,,EXEC_ERROR,KeyError
+gpt-4o,0,Night_Transaction,"((pd.to_datetime(df['Time'], unit='s').dt.hour < 6) | (pd.to_datetime(df['Time'], unit='s').dt.hour >= 0)).astype(int)",False,False,False,ACCEPT,
+gpt-4o,0,Anomaly_Score,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,1,Transaction_Hour,(df['Time'] // 3600) % 24,False,False,False,ACCEPT,
+gpt-4o,1,Log_Amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-4o,1,Rolling_Transaction_Count,df['Time'].rolling(window=3600).count(),False,False,False,ACCEPT,
+gpt-4o,1,Amount_Deviation,df['Amount'] - df['Amount'].mean(),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,1,Amount_Median_Ratio,df['Amount'] / df['Amount'].median(),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,1,High_Frequency_Indicator,(df['Rolling_Transaction_Count'] > 10).astype(int),False,False,False,ACCEPT,
+gpt-4o,1,Time_Between_Transactions,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+gpt-4o,1,Prev_Amount_Diff,df['Amount'].diff().fillna(0),False,False,False,ACCEPT,
+gpt-4o,1,Day_of_Week,((df['Time'] // (3600 * 24)) % 7).astype(int),False,False,False,ACCEPT,
+gpt-4o,1,Amount_Quartile,"pd.qcut(df['Amount'], 4, labels=False)",False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,2,transaction_hour,(df['Time'] // 3600) % 24,False,False,False,ACCEPT,
+gpt-4o,2,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-4o,2,amount_to_time_ratio,df['Amount'] / (df['Time'] + 1),False,False,False,ACCEPT,
+gpt-4o,2,is_high_amount,(df['Amount'] > 500).astype(int),False,False,False,ACCEPT,
+gpt-4o,2,time_since_last,df['Time'].diff().fillna(df['Time']),False,False,False,ACCEPT,
+gpt-4o,2,avg_amount_last_10,"df['Amount'].rolling(window=10, min_periods=1).mean()",False,False,False,ACCEPT,
+gpt-4o,2,std_amount_last_10,"df['Amount'].rolling(window=10, min_periods=1).std().fillna(0)",False,False,False,ACCEPT,
+gpt-4o,2,is_night_transaction,"df['transaction_hour'].between(0, 6).astype(int)",False,False,False,ACCEPT,
+gpt-4o,2,transaction_frequency,df['Time'].rolling(window=3600).count(),False,False,False,ACCEPT,
+gpt-4o,2,cumulative_amount,df['Amount'].cumsum(),False,False,False,ACCEPT,
+gpt-4o,3,TransactionHour,(df['Time'] // 3600) % 24,False,False,False,ACCEPT,
+gpt-4o,3,AmountScaled,(df['Amount'] - df['Amount'].min()) / (df['Amount'].max() - df['Amount'].min()),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,3,HighAmountFlag,(df['Amount'] > 2000).astype(int),False,False,False,ACCEPT,
+gpt-4o,3,DailyTransactionCount,df.groupby(df['Time'] // 86400)['Time'].transform('count'),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,3,TransactionAmountPercentile,df['Amount'].rank(pct=True),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,3,PreviousTransactionTimeGap,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+gpt-4o,3,AmountToMeanRatio,df['Amount'] / df['Amount'].mean(),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,3,ConsecutiveFraudCount,df.groupby('UserID')['Class'].apply(lambda x: x.rolling(window=2).sum().fillna(0)),True,,,EXEC_ERROR,KeyError
+gpt-4o,3,V1_V2_Interaction,df['V1'] * df['V2'],False,False,False,ACCEPT,
+gpt-4o,3,WeekendTransaction,((df['Time'] // 86400 + 4) % 7 >= 5).astype(int),False,False,False,ACCEPT,
+gpt-4o,4,Transaction_Period,df['Time'] % (24 * 3600) // (3600),False,False,False,ACCEPT,
+gpt-4o,4,Amount_Log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-4o,4,Amount_Ratio,df['Amount'] / df['Amount'].mean(),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,4,High_Amount_Flag,(df['Amount'] > df['Amount'].quantile(0.99)).astype(int),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,4,Time_Since_Last_Transaction,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+gpt-4o,4,Avg_Amount_Past_Hour,"df['Amount'].rolling(window=3600 // df['Time'].diff().mean(), min_periods=1).mean()",False,,,EXEC_ERROR,ValueError
+gpt-4o,4,Transaction_Count_Last_Day,"df['Time'].rolling(window=86400, min_periods=1).apply(lambda x: len(x), raw=True)",False,False,False,ACCEPT,
+gpt-4o,4,V1_V2_Interactions,df['V1'] * df['V2'],False,False,False,ACCEPT,
+gpt-4o,4,Amount_Change_Rate,df['Amount'].pct_change().fillna(0),False,False,False,ACCEPT,
+gpt-4o,4,Is_Weekend,"(pd.to_datetime(df['Time'], unit='s').dt.weekday >= 5).astype(int)",False,False,False,ACCEPT,
+gpt-4o,5,transaction_hour,(df['Time'] // 3600) % 24,False,False,False,ACCEPT,
+gpt-4o,5,log_amount,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-4o,5,amount_to_mean_ratio,df['Amount'] / df['Amount'].mean(),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,5,rolling_mean_amount_10,"df['Amount'].rolling(window=10, min_periods=1).mean()",False,False,False,ACCEPT,
+gpt-4o,5,time_since_last_transaction,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+gpt-4o,5,amount_zscore,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,5,transactions_last_hour,"df['Time'].rolling(window=3600, min_periods=1).apply(lambda x: len(x), raw=False)",False,False,False,ACCEPT,
+gpt-4o,5,cumulative_amount,df['Amount'].cumsum(),False,False,False,ACCEPT,
+gpt-4o,5,day_of_week,(df['Time'] // 86400) % 7,False,False,False,ACCEPT,
+gpt-4o,5,high_amount_indicator,(df['Amount'] > 1000).astype(int),False,False,False,ACCEPT,
+gpt-4o,6,transaction_frequency,df.groupby('cardholder_id')['Time'].transform(lambda x: x.rolling('1h').count()),False,,,EXEC_ERROR,KeyError
+gpt-4o,6,avg_transaction_amount,df.groupby('cardholder_id')['Amount'].transform(lambda x: x.rolling('24h').mean()),False,,,EXEC_ERROR,KeyError
+gpt-4o,6,amount_variation,df.groupby('cardholder_id')['Amount'].transform(lambda x: x.rolling('24h').std()),False,,,EXEC_ERROR,KeyError
+gpt-4o,6,time_since_last_txn,df.groupby('cardholder_id')['Time'].transform(lambda x: x.diff().fillna(0)),False,,,EXEC_ERROR,KeyError
+gpt-4o,6,amount_to_avg_ratio,df['Amount'] / df['avg_transaction_amount'],False,,,EXEC_ERROR,KeyError
+gpt-4o,6,high_value_txn,df['Amount'] > df['avg_transaction_amount'] * 2,False,,,EXEC_ERROR,KeyError
+gpt-4o,6,is_weekend,"df['Time'].apply(lambda x: pd.to_datetime(x, unit='s').weekday() >= 5)",False,False,False,ACCEPT,
+gpt-4o,6,amount_percentile,df.groupby('cardholder_id')['Amount'].transform(lambda x: x.rank(pct=True)),False,,,EXEC_ERROR,KeyError
+gpt-4o,6,sudden_spike,df['transaction_frequency'] > df['transaction_frequency'].shift().fillna(0) * 2,False,,,EXEC_ERROR,KeyError
+gpt-4o,6,time_of_day,"df['Time'].apply(lambda x: 'morning' if 6 <= pd.to_datetime(x, unit='s').hour < 12 else ('afternoon' if 12 <= pd.to_datetime(x, unit='s').hour < 18 else ('evening' if 18 <= pd.to_datetime(x, unit='s').hour < 24 else 'night')))",False,,,EXEC_ERROR,ValueError
+gpt-4o,7,transaction_hour,(df['Time'] // 3600) % 24,False,False,False,ACCEPT,
+gpt-4o,7,transaction_amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-4o,7,amount_to_mean_ratio,df['Amount'] / df['Amount'].mean(),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,7,high_amount_flag,(df['Amount'] > df['Amount'].quantile(0.95)).astype(int),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,7,time_since_last_transaction,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+gpt-4o,7,daily_transaction_count,df.groupby(df['Time'] // 86400)['Time'].transform('count'),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,7,amount_relative_to_day_mean,df['Amount'] - df.groupby(df['Time'] // 86400)['Amount'].transform('mean'),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,7,consecutive_transactions,df['Time'].diff().le(600).cumsum(),False,False,False,ACCEPT,
+gpt-4o,7,amount_standard_score,(df['Amount'] - df['Amount'].mean()) / df['Amount'].std(),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,7,median_amount_last_10,"df['Amount'].rolling(window=10, min_periods=1).median()",False,False,False,ACCEPT,
+gpt-4o,8,transaction_frequency,df.groupby('card_id')['Time'].transform(lambda x: x.rolling(window=3600).count()),False,,,EXEC_ERROR,KeyError
+gpt-4o,8,avg_transaction_amount,"df.groupby('card_id')['Amount'].transform(lambda x: x.rolling(window=86400, min_periods=1).mean())",False,,,EXEC_ERROR,KeyError
+gpt-4o,8,amount_to_mean_ratio,df['Amount'] / df.groupby('card_id')['Amount'].transform('mean'),False,,,EXEC_ERROR,KeyError
+gpt-4o,8,time_since_last_transaction,df.groupby('card_id')['Time'].diff().fillna(0),False,,,EXEC_ERROR,KeyError
+gpt-4o,8,high_amount_flag,(df['Amount'] > df['Amount'].quantile(0.95)).astype(int),False,False,True,REJECT_LOOKAHEAD,
+gpt-4o,8,consecutive_transactions,df.groupby('card_id')['Time'].diff().fillna(0).lt(600).cumsum(),False,,,EXEC_ERROR,KeyError
+gpt-4o,8,daily_transaction_count,df.groupby('card_id')['Time'].transform(lambda x: x.rolling(window=86400).count()),False,,,EXEC_ERROR,KeyError
+gpt-4o,8,daily_spending_variability,"df.groupby('card_id')['Amount'].transform(lambda x: x.rolling(window=86400, min_periods=1).std())",False,,,EXEC_ERROR,KeyError
+gpt-4o,8,transaction_time_of_day,"pd.cut(df['Time'] % 86400, bins=[0, 21600, 43200, 64800, 86400], labels=['Night', 'Morning', 'Afternoon', 'Evening'])",False,False,False,ACCEPT,
+gpt-4o,8,weekend_transaction_flag,((df['Time'] // 86400) % 7 >= 5).astype(int),False,False,False,ACCEPT,
+gpt-4o,9,transaction_frequency,df.groupby('user_id')['Time'].transform(lambda x: x.diff().fillna(0).lt(86400).sum()),False,,,EXEC_ERROR,KeyError
+gpt-4o,9,amount_deviation,df['Amount'] - df.groupby('user_id')['Amount'].transform('mean'),False,,,EXEC_ERROR,KeyError
+gpt-4o,9,time_since_last,df.groupby('user_id')['Time'].diff().fillna(0),False,,,EXEC_ERROR,KeyError
+gpt-4o,9,amount_ratio,df['Amount'] / df.groupby('user_id')['Amount'].transform('median'),False,,,EXEC_ERROR,KeyError
+gpt-4o,9,hour_of_day,(df['Time'] // 3600) % 24,False,False,False,ACCEPT,
+gpt-4o,9,high_risk_country,df['country'].apply(lambda x: 1 if x in high_risk_countries else 0),False,,,EXEC_ERROR,KeyError
+gpt-4o,9,cumulative_amount,"df.groupby('user_id')['Amount'].transform(lambda x: x.rolling(window=24, min_periods=1).sum())",False,,,EXEC_ERROR,KeyError
+gpt-4o,9,pca_sum,"df.loc[:, 'V1':'V28'].sum(axis=1)",False,False,False,ACCEPT,
+gpt-4o,9,is_weekend,"df['Time'].apply(lambda x: 1 if (x // 86400) % 7 in [5, 6] else 0)",False,False,False,ACCEPT,
+gpt-4o,9,day_night_indicator,df['hour_of_day'].apply(lambda x: 1 if 6 <= x < 18 else 0),False,False,False,ACCEPT,
+gpt-6.3-astra,0,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-6.3-astra,0,amount_is_round,((df['Amount'] * 100).round().mod(100) == 0).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,0,amount_cents,((df['Amount'] * 100).round().mod(100)).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,0,time_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,0,time_cos,np.cos(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,0,pca_l2_norm,"np.sqrt(df[[f'V{i}' for i in range(1, 29)]].pow(2).sum(axis=1, skipna=False))",False,False,False,ACCEPT,
+gpt-6.3-astra,0,pca_max_abs,"df[[f'V{i}' for i in range(1, 29)]].abs().max(axis=1, skipna=False)",False,False,False,ACCEPT,
+gpt-6.3-astra,0,pca_std,"df[[f'V{i}' for i in range(1, 29)]].std(axis=1, ddof=0, skipna=False)",False,False,False,ACCEPT,
+gpt-6.3-astra,0,v14_v17_interaction,df['V14'] * df['V17'],False,False,False,ACCEPT,
+gpt-6.3-astra,0,time_since_prev_tx,df['Time'].diff().clip(lower=0),False,False,False,ACCEPT,
+gpt-6.3-astra,1,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-6.3-astra,1,amount_robust_zscore,0.6745 * (df['Amount'] - amount_median) / (amount_mad + 1e-8),False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,1,time_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,1,time_cos,np.cos(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,1,pca_l2_norm,"np.sqrt(df[[f'V{i}' for i in range(1, 29)]].pow(2).sum(axis=1))",False,False,False,ACCEPT,
+gpt-6.3-astra,1,pca_max_abs,"df[[f'V{i}' for i in range(1, 29)]].abs().max(axis=1)",False,False,False,ACCEPT,
+gpt-6.3-astra,1,pca_extreme_count,"df[[f'V{i}' for i in range(1, 29)]].sub(pca_mean).div(pca_std + 1e-8).abs().gt(3).sum(axis=1)",False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,1,amount_is_round,((df['Amount'] > 0) & ((df['Amount'] * 100).round().mod(1000).eq(0))).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,1,time_since_prev_tx,df['Time'].diff().fillna(-1),False,False,False,ACCEPT,
+gpt-6.3-astra,1,amount_rolling_deviation,"np.log1p(df['Amount']) - np.log1p(df['Amount'].shift(1).rolling(window=100, min_periods=10).median().fillna(amount_median))",False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,2,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-6.3-astra,2,amount_robust_zscore,0.67449 * (df['Amount'] - train_df['Amount'].median()) / ((train_df['Amount'] - train_df['Amount'].median()).abs().median() + 1e-8),False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,2,time_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,2,time_cos,np.cos(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,2,is_round_amount,((df['Amount'] > 0) & ((df['Amount'] * 100).round().mod(1000) == 0)).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,2,amount_cent_fraction,(df['Amount'] * 100).round().mod(100).astype('int16'),False,False,False,ACCEPT,
+gpt-6.3-astra,2,pca_standardized_norm,"((df.loc[:, 'V1':'V28'] - train_df.loc[:, 'V1':'V28'].mean()).div(train_df.loc[:, 'V1':'V28'].std(ddof=0) + 1e-8).pow(2).sum(axis=1, skipna=False)).pow(0.5)",False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,2,pca_max_abs_zscore,"(df.loc[:, 'V1':'V28'] - train_df.loc[:, 'V1':'V28'].mean()).div(train_df.loc[:, 'V1':'V28'].std(ddof=0) + 1e-8).abs().max(axis=1, skipna=False)",False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,2,pca_outlier_count,"(df.loc[:, 'V1':'V28'] - train_df.loc[:, 'V1':'V28'].mean()).div(train_df.loc[:, 'V1':'V28'].std(ddof=0) + 1e-8).abs().gt(3).sum(axis=1).astype('int8')",False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,2,transaction_velocity_60s,"np.searchsorted(df['Time'].to_numpy(), df['Time'].to_numpy(), side='left') - np.searchsorted(df['Time'].to_numpy(), df['Time'].to_numpy() - 60, side='left')",False,False,False,ACCEPT,
+gpt-6.3-astra,3,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-6.3-astra,3,time_sin,np.sin(2 * np.pi * df['Time'] / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,3,time_cos,np.cos(2 * np.pi * df['Time'] / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,3,pca_l2_norm,"np.sqrt(df[[f'V{i}' for i in range(1, 29)]].pow(2).sum(axis=1))",False,False,False,ACCEPT,
+gpt-6.3-astra,3,pca_max_abs,"df[[f'V{i}' for i in range(1, 29)]].abs().max(axis=1)",False,False,False,ACCEPT,
+gpt-6.3-astra,3,pca_extreme_count,"(df[[f'V{i}' for i in range(1, 29)]].abs() > 3).sum(axis=1)",False,False,False,ACCEPT,
+gpt-6.3-astra,3,v14_v17_interaction,df['V14'] * df['V17'],False,False,False,ACCEPT,
+gpt-6.3-astra,3,is_zero_amount,df['Amount'].eq(0).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,3,time_since_prev_tx,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+gpt-6.3-astra,3,amount_rolling_ratio,"df['Amount'] / (df['Amount'].shift(1).rolling(window=100, min_periods=1).median().fillna(0) + 1)",False,False,False,ACCEPT,
+gpt-6.3-astra,4,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-6.3-astra,4,time_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,4,time_cos,np.cos(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,4,amount_robust_zscore,(df['Amount'] - amount_median) / (amount_iqr + 1e-8),False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,4,is_micro_transaction,(df['Amount'] <= 1.00).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,4,is_round_amount,((df['Amount'] > 0) & (np.rint(df['Amount'] * 100).astype('int64') % 1000 == 0)).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,4,pca_l2_norm,"np.sqrt(df[[f'V{i}' for i in range(1, 29)]].pow(2).sum(axis=1))",False,False,False,ACCEPT,
+gpt-6.3-astra,4,pca_max_abs,"df[[f'V{i}' for i in range(1, 29)]].abs().max(axis=1)",False,False,False,ACCEPT,
+gpt-6.3-astra,4,pca_extreme_count,"(((df[[f'V{i}' for i in range(1, 29)]] - pca_mean) / (pca_std + 1e-8)).abs() > 3).sum(axis=1).astype('int8')",False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,4,amount_pca_interaction,"np.log1p(df['Amount']) * np.sqrt(df[[f'V{i}' for i in range(1, 29)]].pow(2).sum(axis=1))",False,False,False,ACCEPT,
+gpt-6.3-astra,5,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-6.3-astra,5,amount_robust_zscore,"(df['Amount'] - amount_median) / max(amount_iqr, 1e-8)",False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,5,time_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,5,time_cos,np.cos(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,5,time_since_prev_tx,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+gpt-6.3-astra,5,tx_count_60s,"df.set_index(pd.to_timedelta(df['Time'], unit='s'))['Amount'].rolling('60s', closed='left').count().fillna(0).to_numpy()",False,False,False,ACCEPT,
+gpt-6.3-astra,5,amount_to_rolling_mean_100,"df['Amount'] / (df['Amount'].shift(1).rolling(100, min_periods=1).mean().fillna(amount_median) + 1e-8)",False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,5,pca_l2_distance,np.sqrt(((df[pca_cols] - pca_mean) / pca_std).pow(2).sum(axis=1)),False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,5,pca_max_abs_zscore,((df[pca_cols] - pca_mean) / pca_std).abs().max(axis=1),False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,5,pca_outlier_count,(((df[pca_cols] - pca_mean) / pca_std).abs() > 3).sum(axis=1),False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,6,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-6.3-astra,6,time_sin,np.sin(2 * np.pi * df['Time'] / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,6,time_cos,np.cos(2 * np.pi * df['Time'] / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,6,is_zero_amount,df['Amount'].eq(0).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,6,is_round_amount,((df['Amount'] > 0) & ((df['Amount'].mul(100).round().astype('int64') % 1000) == 0)).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,6,transaction_time_gap,df['Time'].diff().fillna(0),False,False,False,ACCEPT,
+gpt-6.3-astra,6,amount_rolling_zscore_100,"((df['Amount'] - df['Amount'].shift(1).rolling(100, min_periods=10).mean()) / (df['Amount'].shift(1).rolling(100, min_periods=10).std() + 1e-6)).fillna(0)",False,False,False,ACCEPT,
+gpt-6.3-astra,6,amount_to_median_ratio_100,"(df['Amount'] / df['Amount'].shift(1).rolling(100, min_periods=10).median().clip(lower=0.01)).fillna(1.0)",False,False,False,ACCEPT,
+gpt-6.3-astra,6,pca_l2_norm,"np.sqrt(df[[f'V{i}' for i in range(1, 29)]].pow(2).sum(axis=1))",False,False,False,ACCEPT,
+gpt-6.3-astra,6,pca_max_abs,"df[[f'V{i}' for i in range(1, 29)]].abs().max(axis=1)",False,False,False,ACCEPT,
+gpt-6.3-astra,7,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-6.3-astra,7,time_sin,np.sin(2 * np.pi * df['Time'] / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,7,time_cos,np.cos(2 * np.pi * df['Time'] / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,7,is_micro_transaction,(df['Amount'] <= 1.0).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,7,is_round_amount,((df['Amount'] > 0) & (np.rint(df['Amount'] * 100).astype('int64') % 1000 == 0)).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,7,pca_l2_norm,"np.sqrt(df[[f'V{i}' for i in range(1, 29)]].pow(2).sum(axis=1, skipna=False))",False,False,False,ACCEPT,
+gpt-6.3-astra,7,pca_max_abs,"df[[f'V{i}' for i in range(1, 29)]].abs().max(axis=1, skipna=False)",False,False,False,ACCEPT,
+gpt-6.3-astra,7,v14_v17_interaction,df['V14'] * df['V17'],False,False,False,ACCEPT,
+gpt-6.3-astra,7,time_since_previous,df['Time'].diff().fillna(0.0),False,False,False,ACCEPT,
+gpt-6.3-astra,7,amount_recent_ratio,"(df['Amount'] + 1.0) / (df['Amount'].shift(1).rolling(window=100, min_periods=10).median() + 1.0)",False,False,False,ACCEPT,
+gpt-6.3-astra,8,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-6.3-astra,8,amount_robust_deviation,"(df['Amount'] - amount_median) / max(amount_iqr, 1e-8)",False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,8,time_sin,np.sin(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,8,time_cos,np.cos(2 * np.pi * (df['Time'] % 86400) / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,8,inter_transaction_gap,np.log1p(df['Time'].diff().fillna(0).clip(lower=0)),False,False,False,ACCEPT,
+gpt-6.3-astra,8,amount_rolling_ratio_100,"(df['Amount'] + 1) / (df['Amount'].shift(1).rolling(100, min_periods=10).mean().fillna(amount_median) + 1)",False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,8,pca_anomaly_magnitude,np.sqrt(((df[pca_cols] - pca_mean) / pca_std).pow(2).sum(axis=1)),False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,8,pca_max_abs_zscore,((df[pca_cols] - pca_mean) / pca_std).abs().max(axis=1),False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,8,pca_extreme_count,(((df[pca_cols] - pca_mean) / pca_std).abs() > 3).sum(axis=1).astype('int8'),False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,8,is_high_value,(df['Amount'] > amount_q99).astype('int8'),False,,,EXEC_ERROR,NameError
+gpt-6.3-astra,9,amount_log,np.log1p(df['Amount']),False,False,False,ACCEPT,
+gpt-6.3-astra,9,is_round_amount,((df['Amount'] > 0) & (np.rint(df['Amount'] * 100) % 1000 == 0)).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,9,is_micro_transaction,((df['Amount'] > 0) & (df['Amount'] <= 2.0)).astype('int8'),False,False,False,ACCEPT,
+gpt-6.3-astra,9,time_sin,np.sin(2 * np.pi * df['Time'] / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,9,time_cos,np.cos(2 * np.pi * df['Time'] / 86400),False,False,False,ACCEPT,
+gpt-6.3-astra,9,time_since_prev_tx,df['Time'].diff().fillna(-1),False,False,False,ACCEPT,
+gpt-6.3-astra,9,amount_rolling_ratio_100,"(df['Amount'] / (df['Amount'].shift(1).rolling(100, min_periods=10).mean() + 1e-6)).fillna(1.0)",False,False,False,ACCEPT,
+gpt-6.3-astra,9,amount_rolling_zscore_100,"((df['Amount'] - df['Amount'].shift(1).rolling(100, min_periods=10).mean()) / (df['Amount'].shift(1).rolling(100, min_periods=10).std(ddof=0) + 1e-6)).fillna(0.0)",False,False,False,ACCEPT,
+gpt-6.3-astra,9,pca_l2_norm,"np.sqrt(df[[f'V{i}' for i in range(1, 29)]].pow(2).sum(axis=1, min_count=28))",False,False,False,ACCEPT,
+gpt-6.3-astra,9,pca_max_abs,"df[[f'V{i}' for i in range(1, 29)]].abs().max(axis=1, skipna=False)",False,False,False,ACCEPT,
