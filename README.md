@@ -1,5 +1,7 @@
 # Trustworthy LLM-Augmented MLOps (fraud detection)
 
+[![DOI](https://zenodo.org/badge/github/1503645503.svg)](https://doi.org/10.5281/zenodo.25429804)
+
 Code, prompts, cached LLM responses and results for the article *Trustworthy LLM-Augmented MLOps: Leakage-Aware Feature Generation, Grounded Run-History Assistance, and Calibrated LLM-as-a-Judge Evaluation* (Essadeq, Nouh and Kandali, under review). The article extends the ICITRI 2026 paper *LLM-Augmented MLOps: A Framework for Addressing Structural Limitations of ML Pipelines Through Generative AI* (https://doi.org/10.1109/ICITRI71999.2026.11751270).
 
 Six LLMs are compared: GPT-4o, gpt-6.3-astra (OpenAI API) and four open-weight models served locally with Ollama on one T4 GPU (Llama 3.1 8B, Qwen 3.5 9B, Gemma 4 12B, Mistral 7B).
@@ -37,3 +39,7 @@ To rerun the experiments, open the notebook in Colab with a T4 runtime. The run 
 ## License and citation
 
 Code: MIT (see `LICENSE`). Model outputs in `results/` are released for research use. See `CITATION.cff`.
+
+## Archive
+
+Archived on Zenodo: version 1.0.0 is https://doi.org/10.5281/zenodo.25429805 (the concept DOI https://doi.org/10.5281/zenodo.25429804 always resolves to the latest version).
